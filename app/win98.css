@@ -445,22 +445,32 @@ html[data-theme="win98"] .settings-section-tab[aria-current="page"] {
 }
 
 /* The sidebar's footer row: the models, skills and settings buttons. 98
-   gave its taskbar buttons a raised face, so these take one. The row has
-   no class of its own, so it is reached from the buttons it holds. */
-html[data-theme="win98"] #session-sidebar > div:last-child > button {
+   gave its taskbar buttons a raised face, so these take one. The row is
+   the sidebar's last child, after the tree, and holds nothing else. */
+html[data-theme="win98"] .sidebar-container > div:last-child > button {
   height: 26px;
   border: 2px solid;
   border-color: #ffffff #404040 #404040 #ffffff;
   border-radius: 0 !important;
   background: #b0b0b0;
-  color: #000000;
+  color: #000000 !important;
   box-shadow: none;
   font-size: 11px;
 }
 
-html[data-theme="win98"] #session-sidebar > div:last-child > button:hover:not(:disabled) {
+html[data-theme="win98"] .sidebar-container > div:last-child > button:hover:not(:disabled) {
   background: #b8b8b8;
-  color: #000000;
+  color: #000000 !important;
+}
+
+/* The buttons sit in a row the way 98's taskbar did, each one a raised
+   slab on a groove. */
+html[data-theme="win98"] .sidebar-container > div:last-child {
+  background: #a0a0a0;
+  padding: 4px 6px !important;
+  border-top: 2px solid;
+  border-top-color: #404040 #ffffff;
+  gap: 3px !important;
 }
 
 /* --- The file tree as Explorer showed it. 98's Explorer had two views: a

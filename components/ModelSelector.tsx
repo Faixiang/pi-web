@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useI18n } from "@/hooks/useI18n";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { SelectorRow } from "./SelectorRow";
+import { ProviderIcon } from "./ProviderIcon";
 
 export interface ModelSelectorOption {
   provider: string;
@@ -287,6 +288,10 @@ export function ModelSelector({
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" style={{ animation: "spin 0.8s linear infinite", flexShrink: 0 }} aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36" />
           </svg>
+        ) : value ? (
+          /* The provider's own mark, so the model in use is recognizable
+             without reading its name. */
+          <ProviderIcon id={value.provider} size={14} modelId={value.modelId} />
         ) : (
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
             <rect x="4" y="4" width="16" height="16" rx="2" />
@@ -425,9 +430,10 @@ export function ModelSelector({
                   {modelsByProvider.length > 1 && (
                     <div
                       title={group.providerName === group.provider ? undefined : group.provider}
-                      style={{ padding: "6px 12px 4px", borderTop: index > 0 || onClear ? "1px solid var(--border)" : "none", color: "var(--text-dim)", fontSize: 10, fontWeight: 600, letterSpacing: 0, textTransform: group.providerName === group.provider ? "uppercase" : "none" }}
+                      style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 12px 4px", borderTop: index > 0 || onClear ? "1px solid var(--border)" : "none", color: "var(--text-dim)", fontSize: 10, fontWeight: 600, letterSpacing: 0, textTransform: group.providerName === group.provider ? "uppercase" : "none" }}
                     >
-                      {group.providerName}
+                      <ProviderIcon id={group.provider} size={12} modelId={group.options[0]?.modelId} />
+                      <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{group.providerName}</span>
                     </div>
                   )}
                   {group.options.map((option) => {
@@ -444,6 +450,7 @@ export function ModelSelector({
                           onSave: () => saveDefault(option),
                         } : undefined}
                       >
+                        <ProviderIcon id={option.provider} size={14} modelId={option.modelId} />
                         <OptionLabel label={option.name} />
                       </SelectorRow>
                     );

@@ -45,8 +45,84 @@ const PROVIDER_ICONS: Record<string, { symbol: string; color: boolean }> = {
   grok: { symbol: "grok", color: false },
 };
 
-export function ProviderIcon({ id, size }: { id: string; size: number }) {
-  const icon = PROVIDER_ICONS[id];
+/**
+ * Substrings that name a provider, matched against a provider id or a model
+ * id when the id itself is not one of the known providers. A models.json
+ * block names its own provider ("LLMAPI-Cluade"), and the models under it
+ * carry the vendor's name in the model id ("claude-opus-5-5"), so the mark
+ * can still be found.
+ */
+const PROVIDER_HINTS: [string, string][] = [
+  ["claude", "anthropic"],
+  ["anthropic", "anthropic"],
+  ["gpt", "openai"],
+  ["openai", "openai"],
+  ["chatgpt", "openai"],
+  ["o1", "openai"],
+  ["o3", "openai"],
+  ["o4", "openai"],
+  ["gemini", "google"],
+  ["google", "google"],
+  ["bison", "google"],
+  ["deepseek", "deepseek"],
+  ["groq", "groq"],
+  ["llama", "llama-cpp"],
+  ["mistral", "mistral"],
+  ["mixtral", "mistral"],
+  ["codestral", "mistral"],
+  ["moonshot", "moonshot"],
+  ["kimi", "kimi"],
+  ["minimax", "minimax"],
+  ["fireworks", "fireworks"],
+  ["huggingface", "huggingface"],
+  ["cerebras", "cerebras"],
+  ["openrouter", "openrouter"],
+  ["grok", "grok"],
+  ["xai", "xai"],
+  ["cloudflare", "cloudflare"],
+  ["vercel", "vercel"],
+  ["copilot", "githubcopilot"],
+  ["bedrock", "aws"],
+  ["nova", "aws"],
+  ["azure", "azure"],
+  ["qwen", "qwen"],
+  ["tongyi", "qwen"],
+  ["glm", "zhipu"],
+  ["zhipu", "zhipu"],
+  ["command", "cohere"],
+  ["cohere", "cohere"],
+  ["perplexity", "perplexity"],
+  ["sonar", "perplexity"],
+  ["together", "together"],
+  ["ant", "antgroup"],
+  ["nvidia", "nvidia"],
+  ["opencode", "opencode"],
+  ["mimo", "xiaomimimo"],
+  ["xiaomi", "xiaomimimo"],
+  ["zai", "zai"],
+  ["glm-", "zhipu"],
+];
+
+/**
+ * The provider's mark, from whatever names it. An id that is a known
+ * provider wins; otherwise the id and the model id are searched for a
+ * vendor's name, so a models.json provider that fronts a known vendor
+ * still shows that vendor's mark.
+ */
+function resolveProviderIcon(provider: string, modelId?: string): { symbol: string; color: boolean } | undefined {
+  const known = PROVIDER_ICONS[provider];
+  if (known) return known;
+  const haystack = `${provider} ${modelId ?? ""}`.toLowerCase();
+  for (const [hint, symbol] of PROVIDER_HINTS) {
+    if (!haystack.includes(hint)) continue;
+    const match = PROVIDER_ICONS[symbol];
+    if (match) return match;
+  }
+  return undefined;
+}
+
+export function ProviderIcon({ id, size, modelId }: { id: string; size: number; modelId?: string }) {
+  const icon = resolveProviderIcon(id, modelId);
   if (icon) {
     return (
       <svg
