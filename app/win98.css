@@ -302,6 +302,25 @@ html[data-theme="win98"] .settings-theme-fill {
 /* --- The retro pass: the shapes 98 drew that the modern layout has no
    place for. Everything below is optional depth, not correctness. --- */
 
+/* The application's own icon at the left of a title bar. 98 put a 16x16
+   icon there, the way a window carries the icon of the program it belongs
+   to. The settings dialog is the one place with a real title bar, so the
+   icon goes there. */
+html[data-theme="win98"] .settings-dialog-header {
+  padding-left: 26px;
+}
+
+html[data-theme="win98"] .settings-dialog-header::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  background: center / contain no-repeat url("/icons/win98/_file.png");
+}
+
 /* A window frame. 98's windows sat on the desktop as raised slabs with a
    thick bevelled edge, and the title bar sat inside that frame. The
    dialog's own surface draws a hairline border and a soft shadow; the
@@ -423,6 +442,114 @@ html[data-theme="win98"] .settings-section-tab[aria-current="page"] {
   box-shadow:
     inset -1px -1px #0a0a0a,
     inset 1px 1px #ffffff;
+}
+
+/* The sidebar's footer row: the models, skills and settings buttons. 98
+   gave its taskbar buttons a raised face, so these take one. The row has
+   no class of its own, so it is reached from the buttons it holds. */
+html[data-theme="win98"] #session-sidebar > div:last-child > button {
+  height: 26px;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0 !important;
+  background: #b0b0b0;
+  color: #000000;
+  box-shadow: none;
+  font-size: 11px;
+}
+
+html[data-theme="win98"] #session-sidebar > div:last-child > button:hover:not(:disabled) {
+  background: #b8b8b8;
+  color: #000000;
+}
+
+/* --- The file tree as Explorer showed it. 98's Explorer had two views: a
+   list of names, and a grid of icons with the name under each one. The
+   grid is the one people remember, and it is the one that needs the
+   little icons to be big enough to look at. The tree has no virtual
+   scrolling of its own, so laying the rows out as a grid costs the
+   structure nothing. --- */
+
+html[data-theme="win98"] .file-tree {
+  display: block !important;
+  min-width: 0;
+}
+
+/* The rows sit in a wrapper inside the tree, so the grid is that wrapper's
+   job. */
+html[data-theme="win98"] .file-tree > div {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  align-content: start;
+  gap: 2px;
+  padding: 4px 2px 0;
+  min-width: 0;
+}
+
+/* A row becomes an icon over its name: the row turns to a column, the
+   icon grows, and the name wraps under it the way a desktop icon's label
+   did. */
+html[data-theme="win98"] .file-tree-row {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 3px !important;
+  height: auto !important;
+  min-height: 58px;
+  min-width: 0;
+  padding: 5px 2px 3px !important;
+  border-radius: 0 !important;
+  text-align: center;
+}
+
+/* The folder's chevron sits beside its icon in a tree, but in a grid it
+   would be in the way; the icon itself carries the meaning. */
+html[data-theme="win98"] .file-tree-row > svg {
+  display: none;
+}
+
+/* The icon: 98's large icon, drawn from the Win98 set the theme already
+   ships. The component sizes the icon inline, so the size is overridden
+   here. */
+html[data-theme="win98"] .file-tree-row .catppuccin-file-icon {
+  width: 32px !important;
+  height: 32px !important;
+  flex-shrink: 0;
+}
+
+/* The name wraps under the icon, in 98's label grey. The row's own width
+   is what bounds it, so the label cannot widen its column. */
+html[data-theme="win98"] .file-tree-row > span[title] {
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 11px !important;
+  color: #000000 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.2;
+}
+
+/* The folder's chevron sits beside its icon in a tree, but in a grid it
+   would be in the way; the icon itself carries the meaning. The row's
+   own width bounds everything in it, so no child can widen a column. */
+html[data-theme="win98"] .file-tree-row > * {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* The meta (the size and the time) has no room in a grid; the name's own
+   title attribute carries the full path. */
+html[data-theme="win98"] .file-tree-meta {
+  display: none;
+}
+
+/* A selected icon in 98 was the name in the tree's blue, not a filled
+   box behind the whole tile. */
+html[data-theme="win98"] .file-tree-row.is-selected,
+html[data-theme="win98"] .file-tree-row.is-menu-open {
+  background: transparent !important;
 }
 
 /* The sidebar's right edge is a sunken seam rather than a hairline. The
