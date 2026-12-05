@@ -280,6 +280,22 @@ html[data-theme="win98"] .chat-content {
   color: #000000;
 }
 
+/* The user's own turn. 98 had no speech bubbles: a chat program's window
+   showed the text on the window's own ground, and a program that wanted
+   to set one turn apart gave it a sunken field. The theme gives the
+   user's turn a white well, which is the closest 98 came to a bubble. */
+html[data-theme="win98"] .markdown-user-message {
+  background: #ffffff;
+  color: #000000;
+  padding: 6px 9px;
+  border: 1px solid #808080;
+  box-shadow:
+    inset -1px -1px #ffffff,
+    inset 1px 1px #808080,
+    inset -2px -2px #dfdfdf,
+    inset 2px 2px #0a0a0a;
+}
+
 /* A code block in 98 was a sunken field. */
 html[data-theme="win98"] .markdown-body pre,
 html[data-theme="win98"] pre {
@@ -416,6 +432,42 @@ html[data-theme="win98"] .settings-dialog-close::before {
 
 html[data-theme="win98"] .settings-dialog-close::after {
   transform: rotate(-45deg);
+}
+
+/* A group box. 98 framed a set of controls with a hairline that had a gap
+   in its top edge, the set's name sitting in that gap as a legend. The
+   settings page's sections are a heading over a block of controls, which
+   is the same shape, so the theme draws the frame around them and the
+   heading breaks the top edge. */
+html[data-theme="win98"] .settings-general-section {
+  position: relative;
+  margin-top: 22px;
+  padding: 14px 10px 10px;
+  border: 1px solid #808080;
+  border-radius: 0 !important;
+  background: #b0b0b0;
+}
+
+html[data-theme="win98"] .settings-general-section:first-of-type {
+  margin-top: 10px;
+}
+
+/* The legend: the heading's own background covers the hairline behind it,
+   the way 98's legend sat on its frame's edge. */
+html[data-theme="win98"] .settings-general-heading {
+  position: absolute;
+  top: -7px;
+  left: 8px;
+  margin: 0;
+  padding: 0 4px;
+  background: #b0b0b0;
+  color: #000000;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+html[data-theme="win98"] .settings-general-description {
+  color: #404040;
 }
 
 /* The section tabs: 98's raised tabs, the selected one pressed in. The
@@ -742,12 +794,28 @@ html[data-theme="win98"] .markdown-body a {
   text-decoration: underline;
 }
 
-/* The status bar at the bottom of the window: 98 ended a window with a
-   sunken strip of fields, each its own little well. */
-html[data-theme="win98"] .extension-status-bar {
+/* The status row under the composer. 98 ended a window with a status bar:
+   a strip of sunken wells, each holding one fact, separated by a groove.
+   The app's status row is a line of items on the window's grey, so the
+   theme gives each one its own well. */
+html[data-theme="win98"] .extension-status-row {
   background: #b0b0b0;
   border-top: 2px solid;
   border-top-color: #404040 #ffffff;
+  padding: 2px 4px;
+  gap: 2px;
+}
+
+html[data-theme="win98"] .extension-status-line,
+html[data-theme="win98"] .extension-widget-triggers {
+  border-radius: 0 !important;
+}
+
+html[data-theme="win98"] .extension-status-line {
+  padding: 1px 6px;
+  background: #b0b0b0;
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
 }
 
 /* The running-agent spinner. 98's waiting indicator was a row of blue
