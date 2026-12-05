@@ -4,6 +4,7 @@ import { PwaRegistration } from "@/components/PwaRegistration";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "katex/dist/katex.min.css";
 import "./globals.css";
+import "./win98.css";
 import "./settings.css";
 import "./sidebar.css";
 import "./sidebar-menu.css";

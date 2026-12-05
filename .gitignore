@@ -18,6 +18,11 @@
 /.next/
 /out/
 
+# The upstream icon sources the Win98 icon set is built from. The build
+# script (scripts/build-win98-icons.mjs) reads them; the built PNGs under
+# public/icons/win98/ are committed.
+/vendor/
+
 # production
 /build
 

@@ -48,6 +48,7 @@ export const enMessages = {
   "settings.themeContrastLight": "High contrast light",
   "settings.themeContrastDark": "High contrast dark",
   "settings.themeZenburn": "Zenburn",
+  "settings.themeWin98": "Windows 98",
   "settings.themeSystem": "System",
   "settings.thinkingExpandedDefault": "Expand thinking blocks by default",
   "settings.chat": "Chat",

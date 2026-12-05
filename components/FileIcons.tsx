@@ -47,6 +47,10 @@ function CatppuccinIcon({ name, size = 14 }: IconProps & { name: CatppuccinIconN
     height: size,
     "--catppuccin-icon-light": `url(${CATPPUCCIN_ICONS_ROOT}/latte/${name}.svg)`,
     "--catppuccin-icon-dark": `url(${CATPPUCCIN_ICONS_ROOT}/mocha/${name}.svg)`,
+    // The Win98 icon set, when a theme asks for it. The theme's own
+    // stylesheet points this at the PNG it wants; it is unset otherwise, so
+    // the stylesheet's default (the masked Catppuccin icon) stands.
+    "--file-icon-url": `url(/icons/win98/${name}.png)`,
   } as CSSProperties;
 
   return (

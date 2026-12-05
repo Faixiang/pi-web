@@ -1,0 +1,648 @@
+/* Windows 98 theme.
+ *
+ * The chrome follows Windows 98's own construction, as recorded in 98.css
+ * (jdan/98.css) and the Windows 9x interface guidelines: every raised or
+ * sunken surface is four stacked inset box-shadows, two layers of bevel,
+ * the outer edge in the strongest contrast (white / near-black) and the
+ * inner edge in the weaker one (silver / grey). There are no gradients on
+ * a control and no images: the depth is drawn from a small colour ramp, so
+ * it stays crisp at any zoom.
+ *
+ * The palette is 98's, pushed: the desktop grey is #b0b0b0 rather than 98's
+ * #c0c0c0, a step deeper so the white fields sit further forward and the
+ * black text on the grey (9.68:1) still reads easily. The title navy is
+ * brighter than 98's #000080, #0000d0, so an accent-coloured label is
+ * legible on the grey (5.07:1) and still carries white text (10.99:1)
+ * where it is a ground.
+ *
+ * Every status colour is darkened from 98's own until it clears WCAG AA on
+ * all four surfaces, including under a diff tint
+ * (app/status-color-contrast.test.mjs).
+ *
+ * Only rules that a theme can own are here: no component's markup is
+ * changed, so nothing in components/ or hooks/ knows this theme exists.
+ */
+
+/* The palette. */
+html[data-theme="win98"],
+[data-theme="win98"] {
+  color-scheme: light;
+  --bg: #b0b0b0;
+  --bg-panel: #b0b0b0;
+  --bg-hover: #a0a0a0;
+  --bg-selected: #a0a0a0;
+  --border: #6f6f6f;
+  --text: #000000;
+  --text-muted: #1a1a1a;
+  --text-dim: #333333;
+  --accent: #0000d0;
+  --accent-hover: #3d7bff;
+  --accent-contrast: #ffffff;
+  --user-bg: #ffffff;
+  --assistant-bg: #ffffff;
+  --tool-bg: #ffffff;
+  --bg-subtle: rgba(0, 0, 0, 0.07);
+  --chat-content-max-width: 820px;
+  --chat-content-font-size: 14px;
+
+  /* The bright navy as the selected row's ground, with its white text. */
+  --user-border: #0000d0;
+
+  /* Darkened from 98's #a80000 / #7a5c00 / #006000: each of 98's own status
+     colours falls under AA on the grey panel (the red reaches only 4.33:1),
+     so these are the same hues one step down. */
+  --danger: #800000;
+  --warning: #5c4400;
+  --success: #005000;
+
+  --diff-added-bg: rgba(0, 128, 0, 0.12);
+  --diff-removed-bg: rgba(200, 0, 0, 0.13);
+}
+
+/* A selected row is navy with white text, so the text tokens it sits on have
+   to flip with it. The tree marks the selected row with a left bar in the
+   accent colour; on navy that bar disappears, so it turns white. */
+html[data-theme="win98"] .session-tree-session.is-selected,
+html[data-theme="win98"] .session-tree-row.is-selected,
+html[data-theme="win98"] .sidebar-tab.is-selected {
+  background: #0000d0;
+  color: var(--accent-contrast);
+}
+
+html[data-theme="win98"] .session-tree-session.is-selected:not(.is-confirming)::before {
+  background: var(--accent-contrast);
+}
+
+/* Everything inside a selected row takes the same flip: the title, the meta
+   and the time, which all set their own colour. */
+html[data-theme="win98"] .session-tree-session.is-selected .session-tree-title,
+html[data-theme="win98"] .session-tree-session.is-selected .session-tree-meta,
+html[data-theme="win98"] .session-tree-session.is-selected .session-tree-title-suffix,
+html[data-theme="win98"] .session-tree-session.is-selected .session-tree-branch-icon {
+  color: var(--accent-contrast);
+}
+
+/* --- The chrome. Every rule is scoped to the theme, so switching back to
+   another one removes all of it. --- */
+
+/* Square corners everywhere. 98 had no rounded corners at all. */
+html[data-theme="win98"] *,
+html[data-theme="win98"] *::before,
+html[data-theme="win98"] *::after {
+  border-radius: 0 !important;
+}
+
+/* The bevel, as four inset shadows. The outer pair is the hard edge
+   (white top-left, near-black bottom-right); the inner pair is the softer
+   one (silver-grey top-left, mid-grey bottom-right). Two layers of the
+   same light source, which is what gives 98's controls their chisel.
+
+   98's bevel belongs to a command button: a control with a label on it.
+   The modern layout also has flat, borderless chips in its toolbars, and
+   those keep their own look. A button whose only child is an SVG carries
+   no label, so it is left flat; one that holds text gets the bevel. */
+html[data-theme="win98"] button:has(> svg:not(:only-child)),
+html[data-theme="win98"] button:not(:has(svg)),
+html[data-theme="win98"] input,
+html[data-theme="win98"] textarea,
+html[data-theme="win98"] select {
+  border: none;
+  border-radius: 0 !important;
+  background: #b0b0b0;
+  color: #000000;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #ffffff,
+    inset -2px -2px #808080,
+    inset 2px 2px #dfdfdf;
+  box-sizing: border-box;
+}
+
+html[data-theme="win98"] button {
+  padding: 4px 12px;
+  min-height: 23px;
+  font-family: var(--font-ui);
+}
+
+/* A button with a label on it takes 98's standard width; an icon button
+   does not, because 98's icon buttons were square and small. The rule
+   cannot be a blanket min-width, or every icon button in the toolbar
+   would be 75px wide. A button that holds only an SVG has no text, which
+   is what tells it apart from one that holds an icon and a label. */
+html[data-theme="win98"] button {
+  min-width: 75px;
+}
+
+html[data-theme="win98"] button:has(> svg:only-child) {
+  min-width: 0;
+  width: auto;
+  padding: 4px 6px;
+}
+
+/* Pressed: the light source moves to the bottom-right, so the four colours
+   swap places. */
+html[data-theme="win98"] button:active:not(:disabled) {
+  box-shadow:
+    inset -1px -1px #ffffff,
+    inset 1px 1px #808080,
+    inset -2px -2px #dfdfdf,
+    inset 2px 2px #0a0a0a;
+}
+
+/* A disabled label is engraved into the surface, not faded: mid-grey text
+   with a white highlight one pixel down and to the right, which catches the
+   upper-left edge of each letter. */
+html[data-theme="win98"] button:disabled,
+html[data-theme="win98"] input:disabled,
+html[data-theme="win98"] textarea:disabled {
+  color: #808080;
+  text-shadow: 1px 1px 0 #ffffff;
+}
+
+/* The keyboard focus is a dotted rectangle drawn inside the control, so it
+   leaves the bevel alone. */
+html[data-theme="win98"] button:focus-visible,
+html[data-theme="win98"] input:focus-visible,
+html[data-theme="win98"] textarea:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -4px;
+}
+
+/* An input is a field, not a control: it starts in the pressed state and
+   stays there, which is what "sunken" means in 98. */
+html[data-theme="win98"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="win98"] textarea {
+  background: #ffffff;
+  color: #000000;
+  box-shadow:
+    inset -1px -1px #ffffff,
+    inset 1px 1px #808080,
+    inset -2px -2px #dfdfdf,
+    inset 2px 2px #0a0a0a;
+}
+
+/* The composer draws its own frame with an inline style (a rounded border
+   and a soft shadow), which a stylesheet cannot outrank by specificity
+   alone. An !important declaration does outrank an inline style, so the
+   theme replaces the frame outright: a sunken field. */
+html[data-theme="win98"] .chat-composer-row {
+  border-radius: 0 !important;
+  border: none !important;
+  background: #ffffff !important;
+  box-shadow:
+    inset -1px -1px #ffffff,
+    inset 1px 1px #808080,
+    inset -2px -2px #dfdfdf,
+    inset 2px 2px #0a0a0a !important;
+}
+
+html[data-theme="win98"] .chat-composer-row textarea {
+  background: transparent !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+}
+
+/* A checkbox and a radio button are 13px squares in 98. */
+html[data-theme="win98"] input[type="checkbox"],
+html[data-theme="win98"] input[type="radio"] {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  background: #ffffff;
+  border: none;
+  box-shadow:
+    inset -1px -1px #ffffff,
+    inset 1px 1px #808080,
+    inset -2px -2px #dfdfdf,
+    inset 2px 2px #0a0a0a;
+}
+
+html[data-theme="win98"] input[type="checkbox"]:checked {
+  background:
+    linear-gradient(45deg, transparent 45%, #000000 45%, #000000 55%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, #000000 45%, #000000 55%, transparent 55%),
+    #ffffff;
+}
+
+/* The scrollbar. The trough is 98's dither: a two-pixel checker of silver
+   and white, which is what a 16-colour screen had to show for a flat
+   surface. The thumb is raised with the same four-layer bevel. */
+html[data-theme="win98"] ::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+html[data-theme="win98"] ::-webkit-scrollbar-track {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #b0b0b0 25%, transparent 25%),
+    linear-gradient(-45deg, #b0b0b0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #b0b0b0 75%),
+    linear-gradient(-45deg, transparent 75%, #b0b0b0 75%);
+  background-size: 2px 2px;
+  background-position: 0 0, 1px 1px, 1px 1px, 0 0;
+}
+
+html[data-theme="win98"] ::-webkit-scrollbar-thumb {
+  background-color: #dfdfdf;
+  border: none;
+  border-radius: 0;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #ffffff,
+    inset -2px -2px #808080,
+    inset 2px 2px #dfdfdf;
+}
+
+html[data-theme="win98"] ::-webkit-scrollbar-thumb:hover {
+  background-color: #dfdfdf;
+}
+
+html[data-theme="win98"] ::-webkit-scrollbar-corner {
+  background: #b0b0b0;
+}
+
+/* 98's system font. The app sets --font-ui on the document element as an
+   inline style, so the theme writes the font straight onto the elements
+   instead of through the variable, which an inline style would win over. */
+html[data-theme="win98"] body,
+html[data-theme="win98"] button,
+html[data-theme="win98"] input,
+html[data-theme="win98"] textarea,
+html[data-theme="win98"] select {
+  font-family: Tahoma, "MS Sans Serif", Geneva, sans-serif;
+  font-size: 11px;
+}
+
+/* The chat's own surfaces: 98's white field against the grey window. */
+html[data-theme="win98"] .markdown-body,
+html[data-theme="win98"] .chat-content {
+  color: #000000;
+}
+
+/* A code block in 98 was a sunken field. */
+html[data-theme="win98"] .markdown-body pre,
+html[data-theme="win98"] pre {
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  box-shadow:
+    inset -1px -1px #ffffff,
+    inset 1px 1px #808080,
+    inset -2px -2px #dfdfdf,
+    inset 2px 2px #0a0a0a;
+}
+
+/* The theme swatch in Settings: the palette is grey, so the tile needs a
+   border to read as a tile at all. */
+html[data-theme="win98"] .settings-theme-fill {
+  border: 1px solid #000000;
+}
+
+/* --- The retro pass: the shapes 98 drew that the modern layout has no
+   place for. Everything below is optional depth, not correctness. --- */
+
+/* A window frame. 98's windows sat on the desktop as raised slabs with a
+   thick bevelled edge, and the title bar sat inside that frame. The
+   dialog's own surface draws a hairline border and a soft shadow; the
+   theme replaces both with the frame. */
+html[data-theme="win98"] .settings-dialog-surface {
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  background: #b0b0b0;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #ffffff,
+    inset -2px -2px #808080,
+    inset 2px 2px #dfdfdf,
+    4px 4px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* The title bar: the horizontal gradient from navy to Windows blue that 98
+   introduced, white bold text on it, and the frame's shadow under it.
+
+   A 98 window's title bar spans the whole frame and stands on its own line.
+   The dialog here puts the title and the section tabs in one row, so the
+   theme wraps them: the title keeps the gradient across the full width and
+   the tabs drop to the row below, the way a 98 dialog's toolbar sits under
+   its caption. */
+html[data-theme="win98"] .settings-dialog-header {
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 44px 0 6px;
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  border-bottom: 2px solid;
+  border-bottom-color: #0a0a0a #dfdfdf;
+}
+
+/* The tabs take the second row: a toolbar of raised buttons on the
+   window's own grey, not on the title bar's gradient. */
+html[data-theme="win98"] .settings-section-tabs {
+  flex: 1 0 100%;
+  order: 2;
+  height: 30px;
+  margin-left: 0;
+  gap: 1px;
+  padding: 3px 0 0;
+  background: #b0b0b0;
+}
+
+/* The caption keeps its place at the left of the bar, before the tabs and
+   before the close button. */
+html[data-theme="win98"] .settings-dialog-title {
+  order: 0;
+  flex: 1 1 auto;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+html[data-theme="win98"] .settings-dialog-close {
+  order: 1;
+}
+
+/* The close button in a title bar: a small square with an X, drawn by the
+   theme so it reads as 98's rather than the app's rounded one. */
+html[data-theme="win98"] .settings-dialog-close {
+  min-width: 0;
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  background: #b0b0b0;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: none;
+  position: relative;
+}
+
+html[data-theme="win98"] .settings-dialog-close svg {
+  visibility: hidden;
+}
+
+html[data-theme="win98"] .settings-dialog-close::before,
+html[data-theme="win98"] .settings-dialog-close::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  right: 2px;
+  height: 2px;
+  background: #000000;
+}
+
+html[data-theme="win98"] .settings-dialog-close::before {
+  transform: rotate(45deg);
+}
+
+html[data-theme="win98"] .settings-dialog-close::after {
+  transform: rotate(-45deg);
+}
+
+/* The section tabs: 98's raised tabs, the selected one pressed in. The
+   modern tab draws a coloured underline under the selected one; 98's tab
+   showed the choice by its face instead, so the underline goes. */
+html[data-theme="win98"] .settings-section-tab {
+  border-radius: 0 !important;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-bottom: none;
+  background: #b0b0b0;
+  color: #000000;
+  box-shadow: none;
+}
+
+html[data-theme="win98"] .settings-section-tab::after {
+  display: none;
+}
+
+html[data-theme="win98"] .settings-section-tab[aria-current="page"] {
+  background: #dfdfdf;
+  font-weight: 700;
+  border-color: #404040 #ffffff #ffffff #404040;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #ffffff;
+}
+
+/* The sidebar's right edge is a sunken seam rather than a hairline. The
+   sidebar's own inline style sets a 1px border, so the theme overrides it. */
+html[data-theme="win98"] .sidebar-container,
+html[data-theme="win98"] #session-sidebar {
+  border-right: 2px solid !important;
+  border-right-color: #404040 #ffffff !important;
+}
+
+/* The session tree becomes a 98 tree view: a white field with a sunken
+   frame, the rows inside it, and the selected row in the tree's blue.
+   98's Explorer put the tree in its own pane, white against the window
+   grey, and that read is worth keeping. */
+html[data-theme="win98"] .session-tree-scroll {
+  background: #ffffff;
+  border: 2px solid;
+  border-color: #404040 #ffffff #ffffff #404040;
+  margin: 2px 4px 0;
+}
+
+html[data-theme="win98"] .session-tree-inner {
+  background: #ffffff;
+}
+
+/* The rows sit on white, so the tree's own text colours take over from the
+   window's grey. */
+html[data-theme="win98"] .session-tree-row {
+  color: #000000;
+}
+
+html[data-theme="win98"] .session-tree-title {
+  color: #000000;
+}
+
+html[data-theme="win98"] .session-tree-meta {
+  color: #404040;
+}
+
+/* The files panel's header, and the settings dialog's own title bar, get the
+   navy of 98's active title bar with white text. */
+html[data-theme="win98"] .settings-dialog-header,
+html[data-theme="win98"] .settings-modal-header {
+  background: #0000b8;
+  color: #ffffff;
+}
+
+/* The project picker: 98's Start button was a raised slab with a label on
+   it, and the picker is that button here. */
+html[data-theme="win98"] .project-picker-button {
+  height: 24px;
+  padding: 0 8px;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0 !important;
+  background: #b0b0b0;
+  color: #000000;
+  box-shadow: none;
+}
+
+html[data-theme="win98"] .project-picker-button:hover {
+  background: #b8b8b8;
+}
+
+html[data-theme="win98"] .project-picker-button[aria-expanded="true"] {
+  border-color: #404040 #ffffff #ffffff #404040;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #ffffff;
+}
+
+/* The dropdown itself: a raised panel on the window grey, the way 98's
+   menus sat over the desktop. */
+html[data-theme="win98"] .sidebar-menu {
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0 !important;
+  background: #b0b0b0;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #ffffff,
+    2px 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="win98"] .sidebar-menu-header {
+  background: #b0b0b0;
+  color: #000000;
+  font-weight: 700;
+  border-bottom: 1px solid #808080;
+}
+
+/* A menu row in 98 was a line of text on the menu's grey, and the
+   highlighted row was the tree's blue. */
+html[data-theme="win98"] .sidebar-menu-item {
+  color: #000000;
+  border-radius: 0 !important;
+}
+
+html[data-theme="win98"] .sidebar-menu-item:hover,
+html[data-theme="win98"] .sidebar-menu-item:focus-visible {
+  background: #0000b8;
+  color: #ffffff;
+}
+
+/* The chat's top bar gets the same sunken bottom edge. */
+html[data-theme="win98"] .chat-top-bar,
+html[data-theme="win98"] [class*="top-bar"] {
+  border-bottom: 2px solid;
+  border-bottom-color: #404040 #ffffff;
+}
+
+/* A project header in 98 was a bold label on the tree's white field, not a
+   framed box: the tree draws each project as an absolutely positioned row,
+   so there is no container to frame. The header sits on the grey above the
+   tree's white field, which is what separates one project's sessions from
+   the next. */
+html[data-theme="win98"] .session-tree-group-toggle {
+  background: #b0b0b0;
+  color: #000000;
+  font-weight: 700;
+}
+
+/* The legend sits on the frame's edge: the name's own background covers the
+   hairline behind it. */
+html[data-theme="win98"] .session-tree-group-name {
+  background: #b0b0b0;
+  color: #000000;
+  font-weight: 700;
+  padding: 0 3px;
+}
+
+/* The group header is a header, not a row: 98 set it apart from the rows
+   under it with a line, the way a section heading sat above a ruled list. */
+html[data-theme="win98"] .session-tree-group {
+  border-bottom: 1px solid #808080;
+  margin: 2px 0 0;
+  padding-bottom: 1px;
+}
+
+/* The expand marker becomes a 98 box: a small square with a cross in it
+   when the group is closed and a minus when it is open. The chevron is an
+   SVG element, and an SVG generates no pseudo-elements, so the box is
+   drawn with background images on the SVG itself: the hidden path is
+   covered by the box, and the mark is painted on top of it. */
+html[data-theme="win98"] .session-tree-chevron {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  color: transparent;
+  transform: none;
+  background: #ffffff;
+  border: 1px solid #000000;
+  box-sizing: border-box;
+}
+
+html[data-theme="win98"] .session-tree-chevron path {
+  visibility: hidden;
+}
+
+/* The mark: a horizontal bar, plus a vertical one when the group is
+   closed. Two gradients over the white box. */
+html[data-theme="win98"] .session-tree-chevron {
+  background-image:
+    linear-gradient(#000000, #000000),
+    linear-gradient(#000000, #000000);
+  background-size: 7px 2px, 2px 7px;
+  background-position: 50% 50%, 50% 50%;
+  background-repeat: no-repeat;
+}
+
+html[data-theme="win98"] .session-tree-chevron.is-open {
+  background-image: linear-gradient(#000000, #000000);
+  background-size: 7px 2px;
+}
+
+/* A link in 98 was blue and underlined. The theme's accent is already a
+   readable blue; the underline is what 98 did. */
+html[data-theme="win98"] .markdown-body a {
+  color: #0000d0;
+  text-decoration: underline;
+}
+
+/* The status bar at the bottom of the window: 98 ended a window with a
+   sunken strip of fields, each its own little well. */
+html[data-theme="win98"] .extension-status-bar {
+  background: #b0b0b0;
+  border-top: 2px solid;
+  border-top-color: #404040 #ffffff;
+}
+
+/* The running-agent spinner. 98's waiting indicator was a row of blue
+   blocks marching across the bar, not a turning arc: the app's spinner is
+   an SVG, so the theme hides its stroke and paints the blocks over it.
+   Three blocks travel right, one step at a time, so the row reads as a
+   trail behind the leading one. */
+html[data-theme="win98"] .sidebar-spin {
+  overflow: visible;
+  background-image:
+    linear-gradient(90deg, #000080 0 2px, transparent 2px 4px),
+    linear-gradient(90deg, #000080 0 2px, transparent 2px 4px),
+    linear-gradient(90deg, #000080 0 2px, transparent 2px 4px);
+  background-repeat: no-repeat;
+  background-size: 2px 6px, 2px 6px, 2px 6px;
+  background-position: 0 50%, 4px 50%, 8px 50%;
+  animation: win98-marquee 0.6s steps(3, end) infinite;
+}
+
+html[data-theme="win98"] .sidebar-spin path {
+  visibility: hidden;
+}
+
+/* The blocks travel one step at a time, the way 98's indicator snapped
+   rather than glided. */
+@keyframes win98-marquee {
+  from { background-position: 0 50%, 4px 50%, 8px 50%; }
+  to { background-position: 4px 50%, 8px 50%, 12px 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="win98"] .sidebar-spin {
+    animation: none;
+  }
+}
