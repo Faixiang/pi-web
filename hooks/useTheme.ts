@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import { isDarkTheme, isThemePreference, type ThemePreference, type ResolvedTheme } from "@/lib/theme";
+import { DEFAULT_THEME, isDarkTheme, isThemePreference, type ThemePreference, type ResolvedTheme } from "@/lib/theme";
 
 export type { ThemePreference, ResolvedTheme } from "@/lib/theme";
 
@@ -23,11 +23,6 @@ function emit(): void {
   listeners.forEach((cb) => cb());
 }
 
-function getSystemTheme(): ResolvedTheme {
-  if (typeof window === "undefined") return "light";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
 function readStoredPreference(): ThemePreference {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
@@ -39,7 +34,7 @@ function readStoredPreference(): ThemePreference {
 }
 
 function resolveTheme(preference: ThemePreference): ResolvedTheme {
-  return preference === "auto" ? getSystemTheme() : preference;
+  return preference === "auto" ? DEFAULT_THEME : preference;
 }
 
 function applyDomTheme(theme: ResolvedTheme): void {
@@ -85,7 +80,9 @@ function setThemeState(preference: ThemePreference, theme: ResolvedTheme, persis
 function syncAutoThemeFromSystem(): void {
   const current = ensureState();
   if (current.preference !== "auto") return;
-  const theme = getSystemTheme();
+  // "auto" resolves to DEFAULT_THEME, not to the system's scheme, so
+  // there is nothing to sync when the system changes.
+  const theme = DEFAULT_THEME;
   if (theme === current.theme) return;
   setThemeState("auto", theme, false);
 }

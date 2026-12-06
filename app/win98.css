@@ -315,6 +315,65 @@ html[data-theme="win98"] .settings-theme-fill {
   border: 1px solid #000000;
 }
 
+/* --- The icons. Windows 98 drew its toolbar icons as small colored
+   pictures, not as strokes of the parent's color, and the set under
+   public/icons/win98/ui/ holds the ones 98 shipped for these actions (plus
+   a few it never had, drawn to match).
+
+   The picture is painted over the svg, which keeps the svg's own markup
+   exactly as it was: only the class and a data attribute are added. The
+   theme hides the strokes and draws the picture instead. */
+
+/* The stroke drawing is the svg's own children, so it goes away by taking
+   the stroke with it; the picture inside the same svg is unaffected. */
+html[data-theme="win98"] svg:has(.icon-win98) > path,
+html[data-theme="win98"] svg:has(.icon-win98) > circle,
+html[data-theme="win98"] svg:has(.icon-win98) > line,
+html[data-theme="win98"] svg:has(.icon-win98) > rect,
+html[data-theme="win98"] svg:has(.icon-win98) > polyline,
+html[data-theme="win98"] svg:has(.icon-win98) > ellipse {
+  stroke: transparent;
+  fill: transparent;
+}
+
+.icon-win98 {
+  display: none;
+}
+
+html[data-theme="win98"] .icon-win98 {
+  display: inline;
+}
+
+html[data-theme="win98"] svg.win98-plus   { background-image: url("/icons/win98/ui/plus.png"); }
+html[data-theme="win98"] svg.win98-more   { background-image: url("/icons/win98/ui/more.png"); }
+html[data-theme="win98"] svg.win98-archive{ background-image: url("/icons/win98/ui/archive.png"); }
+html[data-theme="win98"] svg.win98-restore{ background-image: url("/icons/win98/ui/restore.png"); }
+html[data-theme="win98"] svg.win98-pin    { background-image: url("/icons/win98/ui/pin.png"); }
+html[data-theme="win98"] svg.win98-pin-off{ background-image: url("/icons/win98/ui/pin-off.png"); }
+html[data-theme="win98"] svg.win98-chevron{ background-image: url("/icons/win98/ui/chevron.png"); }
+html[data-theme="win98"] svg.win98-fork   { background-image: url("/icons/win98/ui/fork.png"); }
+html[data-theme="win98"] svg.win98-new-tab{ background-image: url("/icons/win98/ui/new-tab.png"); }
+html[data-theme="win98"] svg.win98-trash  { background-image: url("/icons/win98/ui/trash.png"); }
+html[data-theme="win98"] svg.win98-dot    { background-image: url("/icons/win98/ui/dot.png"); }
+html[data-theme="win98"] svg.win98-check  { background-image: url("/icons/win98/ui/check.png"); }
+html[data-theme="win98"] svg.win98-close  { background-image: url("/icons/win98/ui/close.png"); }
+html[data-theme="win98"] svg.win98-file   { background-image: url("/icons/win98/ui/file.png"); }
+html[data-theme="win98"] svg.win98-terminal{ background-image: url("/icons/win98/ui/terminal.png"); }
+html[data-theme="win98"] svg.win98-clock  { background-image: url("/icons/win98/ui/clock.png"); }
+html[data-theme="win98"] svg.win98-refresh{ background-image: url("/icons/win98/ui/refresh.png"); }
+html[data-theme="win98"] svg.win98-changes{ background-image: url("/icons/win98/ui/changes.png"); }
+html[data-theme="win98"] svg.win98-eye    { background-image: url("/icons/win98/ui/eye.png"); }
+html[data-theme="win98"] svg.win98-message{ background-image: url("/icons/win98/ui/message.png"); }
+html[data-theme="win98"] svg.win98-mention{ background-image: url("/icons/win98/ui/mention.png"); }
+
+/* The picture sits where the drawing was, and 98's icons are 16 pixels of
+   picture: scaling them up smoothly would blur them into nothing. */
+/* The picture sits where the drawing was, and 98's icons are 16 pixels of
+   picture: scaling them up smoothly would blur them into nothing. */
+html[data-theme="win98"] svg:has(.icon-win98) {
+  image-rendering: pixelated;
+}
+
 /* --- The retro pass: the shapes 98 drew that the modern layout has no
    place for. Everything below is optional depth, not correctness. --- */
 
