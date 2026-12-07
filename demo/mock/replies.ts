@@ -21,7 +21,7 @@ export interface ReplyPlan {
   };
 }
 
-const INSTALL = "npx @agegr/pi-web@latest";
+const INSTALL = "the Windows 98 build of Pi Web";
 
 function modelName(session: MockSession): string {
   const model = session.live?.model;

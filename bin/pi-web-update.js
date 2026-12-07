@@ -1,15 +1,16 @@
 "use strict";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { execFileSync, spawnSync } = require("child_process");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require("fs");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const path = require("path");
 
-const NPM_LATEST_URL = "https://registry.npmjs.org/@agegr%2Fpi-web/latest";
+// This build is not published to npm, so its updates come from its GitHub
+// releases rather than from a registry. The latest tag is the newest
+// release the repository publishes.
+const RELEASES_URL = "https://api.github.com/repos/Faixiang/pi-web/releases/latest";
 const FETCH_TIMEOUT_MS = 10_000;
-const MANUAL_COMMAND = "npm install -g @agegr/pi-web@latest";
+const MANUAL_COMMAND = "Download the latest release from https://github.com/Faixiang/pi-web/releases";
 
 // Port of lib/app-update.ts (bin cannot import TypeScript).
 function parseStableVersion(version) {
@@ -32,28 +33,17 @@ function isNewerStableVersion(candidate, current) {
 }
 
 async function fetchLatestVersion() {
-  const response = await fetch(NPM_LATEST_URL, {
-    headers: { Accept: "application/json" },
+  const response = await fetch(RELEASES_URL, {
+    headers: { Accept: "application/vnd.github+json" },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error(`npm registry returned HTTP ${response.status}`);
-  const { version } = await response.json();
-  if (typeof version !== "string" || !parseStableVersion(version)) {
-    throw new Error("npm registry returned an invalid version");
+  if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}`);
+  const { tag_name } = await response.json();
+  const version = typeof tag_name === "string" && tag_name.startsWith("v") ? tag_name.slice(1) : "";
+  if (!version || !parseStableVersion(version)) {
+    throw new Error("GitHub returned an invalid version");
   }
   return version;
-}
-
-// npm's own CLI script run through this node, so no shell is needed on
-// Windows (same lookup as lib/node-cli.ts). null: no way to run npm safely.
-function findNpmInvocation(args, nodeDir = path.dirname(process.execPath), platform = process.platform, exists = fs.existsSync) {
-  for (const script of [
-    path.join(nodeDir, "node_modules", "npm", "bin", "npm-cli.js"),
-    path.join(nodeDir, "..", "lib", "node_modules", "npm", "bin", "npm-cli.js"),
-  ]) {
-    if (exists(script)) return { command: process.execPath, args: [script, ...args] };
-  }
-  return platform === "win32" ? null : { command: "npm", args };
 }
 
 function realpathOrSelf(target, realpath = fs.realpathSync) {
@@ -64,45 +54,23 @@ function realpathOrSelf(target, realpath = fs.realpathSync) {
   }
 }
 
-// "global": pkgDir is <npm root -g>/@agegr/pi-web; "npx": an npx cache; else "other".
+// "global": pkgDir is <npm root -g>/pi-web-win98; "npx": an npx cache; else "other".
 function getInstallKind({ pkgDir, npmRoot, realpath = fs.realpathSync }) {
   const realPkgDir = realpathOrSelf(pkgDir, realpath);
   if (realPkgDir.split(/[\\/]/).includes("_npx")) return "npx";
   if (!npmRoot) return "other";
   const inGlobalRoot =
-    path.basename(realPkgDir) === "pi-web" &&
-    path.basename(path.dirname(realPkgDir)) === "@agegr" &&
-    realpathOrSelf(path.dirname(path.dirname(realPkgDir)), realpath) === realpathOrSelf(npmRoot, realpath);
+    path.basename(realPkgDir) === "pi-web-win98" &&
+    realpathOrSelf(path.dirname(realPkgDir), realpath) === realpathOrSelf(npmRoot, realpath);
   return inGlobalRoot ? "global" : "other";
-}
-
-function getGlobalNpmRoot() {
-  const invocation = findNpmInvocation(["root", "-g"]);
-  if (!invocation) return null;
-  try {
-    return execFileSync(invocation.command, invocation.args, { encoding: "utf8", timeout: 30_000 }).trim();
-  } catch {
-    return null;
-  }
-}
-
-function runNpmInstall(version) {
-  const invocation = findNpmInvocation(["install", "-g", `@agegr/pi-web@${version}`]);
-  if (!invocation) return null;
-  const result = spawnSync(invocation.command, invocation.args, { stdio: "inherit" });
-  return result.status ?? 1;
 }
 
 async function runUpdate({
   check,
   currentVersion,
-  pkgDir,
   listRecords,
   formatRecord,
   fetchLatest = fetchLatestVersion,
-  getNpmRoot = getGlobalNpmRoot,
-  install = runNpmInstall,
-  realpath = fs.realpathSync,
   log = console.log,
   error = console.error,
 }) {
@@ -127,22 +95,10 @@ async function runUpdate({
     return 1;
   }
 
-  const kind = getInstallKind({ pkgDir, npmRoot: getNpmRoot(), realpath });
-  if (kind === "npx") {
-    error("This pi-web runs from the npx cache. Run `npx @agegr/pi-web@latest` instead.");
-    return 1;
-  }
-  if (kind !== "global") {
-    error(`This pi-web is not a global npm install. Update it yourself, for example: ${MANUAL_COMMAND}`);
-    return 1;
-  }
-
-  const code = install(latest);
-  if (code === null) {
-    error(`Could not find npm. Run: ${MANUAL_COMMAND}`);
-    return 1;
-  }
-  return code;
+  // This build is not published to npm, so there is nothing to install
+  // over: the update is a release to download.
+  error(`pi-web ${latest} is available. ${MANUAL_COMMAND}`);
+  return 1;
 }
 
-module.exports = { findNpmInvocation, getInstallKind, isNewerStableVersion, runUpdate };
+module.exports = { getInstallKind, isNewerStableVersion, runUpdate };

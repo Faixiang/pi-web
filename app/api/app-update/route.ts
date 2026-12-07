@@ -8,23 +8,25 @@ import { isPiOffline } from "@/lib/pi-offline";
 export const dynamic = "force-dynamic";
 
 const CURRENT_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "0.0.0";
-const NPM_LATEST_URL = "https://registry.npmjs.org/@agegr%2Fpi-web/latest";
+// This build is not on npm: its updates come from its own GitHub releases.
+const RELEASES_URL = "https://api.github.com/repos/Faixiang/pi-web/releases/latest";
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 5_000;
 const SKIP_VERSION_CHECK = process.env.PI_WEB_SKIP_VERSION_CHECK === "1" || isPiOffline();
 
 async function fetchLatestVersion(): Promise<AppUpdateResponse> {
-  const response = await fetch(NPM_LATEST_URL, {
+  const response = await fetch(RELEASES_URL, {
     cache: "no-store",
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/vnd.github+json" },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error(`npm registry returned HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}`);
 
-  const body = await response.json() as { version?: unknown };
-  const latestVersion = typeof body.version === "string" ? body.version : "";
+  const body = await response.json() as { tag_name?: unknown };
+  const tag = typeof body.tag_name === "string" ? body.tag_name : "";
+  const latestVersion = tag.startsWith("v") ? tag.slice(1) : "";
   const releaseUrl = getPiWebReleaseUrl(latestVersion);
-  if (!releaseUrl) throw new Error("npm registry returned an invalid version");
+  if (!releaseUrl) throw new Error("GitHub returned an invalid version");
 
   return {
     currentVersion: CURRENT_VERSION,

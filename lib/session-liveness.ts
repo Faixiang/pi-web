@@ -1,7 +1,10 @@
 import type { DebugLivenessProvider } from "./debug-types";
 
 const SESSION_LIVENESS_PROTOCOL_VERSION = 1;
-export const SESSION_LIVENESS_REGISTRY_KEY = "@agegr/pi-web/session-liveness/v1";
+// This build's own registry key. The upstream one is "@agegr/pi-web/…"; a
+// build that shares it would share its registry with the upstream one in
+// the same page, and one build's providers would answer for the other's.
+export const SESSION_LIVENESS_REGISTRY_KEY = "pi-web-win98/session-liveness/v1";
 const LIVENESS_HOLDER_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
 export interface SessionLivenessProvider {

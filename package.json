@@ -1,16 +1,17 @@
 {
-  "name": "@agegr/pi-web",
-  "version": "0.21.0",
-  "description": "Web UI for the pi coding agent",
-  "homepage": "https://github.com/agegr/pi-web#readme",
+  "name": "pi-web-win98",
+  "version": "1.0.0",
+  "description": "Pi Web interface for the pi coding agent, in the Windows 98 skin",
+  "homepage": "https://github.com/Faixiang/pi-web#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/agegr/pi-web.git"
+    "url": "git+https://github.com/Faixiang/pi-web.git"
   },
   "bugs": {
-    "url": "https://github.com/agegr/pi-web/issues"
+    "url": "https://github.com/Faixiang/pi-web/issues"
   },
   "license": "MIT",
+  "private": true,
   "engines": {
     "node": ">=22.19.0"
   },
@@ -38,13 +39,15 @@
     "postinstall": "node bin/prepare-terminal.js",
     "dev": "next dev -H 127.0.0.1 -p 30141",
     "dev:lan": "next dev -H 0.0.0.0 -p 30141",
-    "build": "next build --webpack",
+    "build": "next build --turbopack",
+    "build:webpack": "next build --webpack",
     "start": "next start -H 127.0.0.1 -p 30141",
     "start:lan": "next start -H 0.0.0.0 -p 30141",
     "lint": "eslint .",
     "test:terminal": "node e2e/terminal.mjs",
     "test:e2e": "node e2e/run.mjs",
     "test": "node --experimental-strip-types --test \"app/**/*.test.mjs\" \"components/**/*.test.mjs\" \"hooks/**/*.test.mjs\" \"lib/**/*.test.mjs\" \"public/**/*.test.mjs\"",
+    "build:icons": "node scripts/build-win98-icons.mjs",
     "release": "npm version patch -m \"Release v%s\""
   },
   "dependencies": {

@@ -1,12 +1,21 @@
-# Pi Web
+# Pi Web — Windows 98
 
 [中文文档](./docs/README.zh-CN.md) | [日本語](./docs/README.ja.md) | [Русский](./docs/README.ru.md)
 
-Local browser UI for the [pi coding agent](https://github.com/earendil-works/pi). Pi Web uses the same local configuration and session files as pi, so you can browse and resume conversations, run agent turns, configure models and resources, and inspect project files from a browser.
+Local browser UI for the [pi coding agent](https://github.com/earendil-works/pi), in the Windows 98 skin. Pi Web uses the same local configuration and session files as pi, so you can browse and resume conversations, run agent turns, configure models and resources, and inspect project files from a browser.
 
-**[Try the interactive demo →](https://agegr.github.io/pi-web/)** The real Pi Web UI runs entirely in your browser, with sample sessions, files and models. There is nothing to install; replies are pre-written and no model is called.
+> **This is an independent build.** It started from [agegr/pi-web](https://github.com/agegr/pi-web) and is maintained separately: its own package name, its own version line, its own releases. It is not published to npm, and it does not track the upstream's releases automatically. See [Relationship to upstream](#relationship-to-upstream).
 
-![Pi Web displaying a pi session with structured Markdown, tool calls, and project navigation](https://raw.githubusercontent.com/agegr/pi-web/main/docs/screenshot2.png)
+![Pi Web in the Windows 98 skin](docs/screenshot-win98.png)
+
+## What the Windows 98 skin changes
+
+- **The palette is 98's own**: the desktop grey, the title navy, Tahoma, square corners everywhere, and the four-layer bevel Windows 98 drew every raised and sunken control with.
+- **The icons are the ones Windows 98 shipped**, at its own 16px, from `public/icons/win98/`.
+- **The chrome is 98's**: the tree as a white tree view with the little boxes that open and close it, the settings dialog as a window with a gradient title bar, the menus as grey panels that highlight in the tree's blue, the file tree as Explorer's large-icon view.
+- **The running-agent spinner is 98's**, a row of blue blocks marching across the bar.
+
+The theme is the default. Everything else in the app is unchanged, and the other fourteen themes are still there.
 
 ## Features
 
@@ -20,22 +29,17 @@ Local browser UI for the [pi coding agent](https://github.com/earendil-works/pi)
 
 ## Quick Start
 
-Pi Web requires Node.js 22.19.0 or newer. Check your version with `node --version`, then run:
+Pi Web requires Node.js 22.19.0 or newer. Check your version with `node --version`.
+
+Download a release from [the releases page](https://github.com/Faixiang/pi-web/releases), unpack it, and run:
 
 ```bash
-npx @agegr/pi-web@latest
+node bin/pi-web.js
 ```
 
 The CLI opens a browser after the server is ready. If it does not, open [http://127.0.0.1:30141](http://127.0.0.1:30141). Pi Web listens only on `127.0.0.1` by default.
 
 If no model provider is configured yet, open the **Models** panel to sign in or add an API key.
-
-To install the `pi-web` command globally:
-
-```bash
-npm install -g @agegr/pi-web@latest
-pi-web
-```
 
 Commands:
 
@@ -44,10 +48,27 @@ pi-web version          # print the installed version
 pi-web status           # list running servers
 pi-web stop [--port N]  # stop a running server
 pi-web open [--port N]  # open a running server in the browser
-pi-web update [--check] # update a global npm install
+pi-web update [--check] # check for a newer release
 ```
 
-To update, run `pi-web stop`, then `pi-web update` (or run the same install command again). To uninstall, run `npm uninstall -g @agegr/pi-web`.
+To update, download the newer release and replace the directory. To uninstall, delete it.
+
+### Building from source
+
+```bash
+git clone https://github.com/Faixiang/pi-web.git
+cd pi-web
+npm ci
+npm run build          # turbopack; the webpack build needs more heap than a laptop gives
+node bin/pi-web.js
+```
+
+The icon sets are built from the upstream icon archive, which is not kept in the repository:
+
+```bash
+git clone https://github.com/trapd00r/win95-winxp_icons vendor/win95-winxp_icons
+npm run build:icons
+```
 
 ## Configuration
 
@@ -152,6 +173,29 @@ Do not run `next build` or `npm run build` during normal development. It writes 
 Before starting on a feature, read [Contributing](./CONTRIBUTING.md) for what is in scope and the pull request checklist.
 
 Contributor guides: [Internationalization](./docs/i18n.md) and [Release process](./docs/release.md).
+
+## Relationship to upstream
+
+This build started from [agegr/pi-web](https://github.com/agegr/pi-web), which is the upstream project and remains the source of everything except the Windows 98 skin. The two differ in these ways:
+
+| | Upstream | This build |
+| --- | --- | --- |
+| Package name | `@agegr/pi-web` | `pi-web-win98` (not published to npm) |
+| Version line | `0.21.0` | `1.0.0` |
+| Default theme | follows the system | Windows 98 |
+| Updates | `npm install -g @agegr/pi-web@latest` | a release from this repository |
+| Registry | npm and GHCR | GitHub Releases and GHCR |
+
+The upstream repository is kept as the `upstream` remote, so a change that lands there can be taken with:
+
+```bash
+git fetch upstream
+git rebase upstream/main
+```
+
+The Windows 98 skin is deliberately kept in files the upstream does not touch — `app/win98.css` holds the theme, `public/icons/win98/` holds the icons, and `scripts/build-win98-icons.mjs` builds them — so that a rebase rarely conflicts. The changes inside the app's own components are small and additive: the icons carry a second picture inside the same svg, and the file icons take a CSS variable.
+
+See [docs/win98-architecture.md](./docs/win98-architecture.md) for how the theme is put together and how to extend it.
 
 ## Repository Layout
 

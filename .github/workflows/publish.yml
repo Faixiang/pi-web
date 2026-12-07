@@ -1,9 +1,12 @@
 name: Release
 
-# Publishes a pushed v* tag: @agegr/pi-web to npm and the Docker image to GHCR.
-# npm uses Trusted Publishing (OIDC): no npm token. The package's Trusted
-# Publisher on npmjs.com names this repository and this file (publish.yml), so
-# keep its name.
+# Publishes a pushed v* tag as a GitHub Release: a tarball and a zip of the
+# built app, and a Docker image to GHCR.
+#
+# This build is not on npm. It has its own package name (pi-web-win98) and
+# its own version line, and it is installed from a release, not from a
+# registry, so there is no npm publish step here and no trusted publisher to
+# keep.
 
 on:
   push:
@@ -30,24 +33,45 @@ jobs:
             exit 1
           fi
 
-  npm:
+  release:
     needs: check-tag
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
-      contents: read
-      id-token: write
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          # Trusted Publishing needs npm 11.5.1 or later; Node 24 bundles it.
           node-version: 24
-          registry-url: https://registry.npmjs.org
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm publish --access public
+      - run: npm ci --ignore-scripts
+      # The upstream package's build is webpack, which needs more heap than a
+      # runner gives; turbopack builds the same app.
+      - run: npx next build --turbopack
+        env:
+          NODE_OPTIONS: --max-old-space-size=10240
+      - name: Pack the app
+        run: |
+          set -eu
+          mkdir -p dist/package
+          # What the runtime needs: the built app, the server's bin, the
+          # static assets and the config. No build cache, no dev
+          # dependencies.
+          cp -r .next dist/package/.next
+          rm -rf dist/package/.next/cache
+          find dist/package/.next -name '*.js.map' -delete
+          cp -r bin public next.config.ts package.json package-lock.json dist/package/
+          cd dist/package && npm ci --omit=dev --ignore-scripts
+          cd dist && tar czf pi-web-win98-${{ github.ref_name }}.tar.gz package
+          zip -qr pi-web-win98-${{ github.ref_name }}.zip package
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/pi-web-win98-${{ github.ref_name }}.tar.gz
+            dist/pi-web-win98-${{ github.ref_name }}.zip
+          generate_release_notes: true
+          draft: false
 
   container:
     needs: check-tag
