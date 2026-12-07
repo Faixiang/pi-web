@@ -13,7 +13,7 @@ type ThemeState = {
 type ToggleOrigin = { x: number; y: number };
 
 const STORAGE_KEY = "pi-theme";
-const SERVER_SNAPSHOT: ThemeState = { preference: "auto", theme: "light" };
+const SERVER_SNAPSHOT: ThemeState = { preference: DEFAULT_THEME, theme: DEFAULT_THEME };
 
 const listeners = new Set<() => void>();
 let state: ThemeState | null = null;
@@ -23,6 +23,15 @@ function emit(): void {
   listeners.forEach((cb) => cb());
 }
 
+/**
+ * The system's own light or dark, for a browser that has no preference
+ * stored. The theme "auto" resolves to this.
+ */
+function getSystemTheme(): ResolvedTheme {
+  if (typeof window === "undefined") return "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
 function readStoredPreference(): ThemePreference {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
@@ -30,11 +39,13 @@ function readStoredPreference(): ThemePreference {
   } catch {
     // ignore storage errors (private mode, quota, etc.)
   }
-  return "auto";
+  // Nothing stored: this build's default, not the system's. A browser that
+  // has a preference of its own keeps it.
+  return DEFAULT_THEME;
 }
 
 function resolveTheme(preference: ThemePreference): ResolvedTheme {
-  return preference === "auto" ? DEFAULT_THEME : preference;
+  return preference === "auto" ? getSystemTheme() : preference;
 }
 
 function applyDomTheme(theme: ResolvedTheme): void {
@@ -80,9 +91,7 @@ function setThemeState(preference: ThemePreference, theme: ResolvedTheme, persis
 function syncAutoThemeFromSystem(): void {
   const current = ensureState();
   if (current.preference !== "auto") return;
-  // "auto" resolves to DEFAULT_THEME, not to the system's scheme, so
-  // there is nothing to sync when the system changes.
-  const theme = DEFAULT_THEME;
+  const theme = getSystemTheme();
   if (theme === current.theme) return;
   setThemeState("auto", theme, false);
 }

@@ -11,9 +11,9 @@
  * The palette is 98's, pushed: the desktop grey is #b0b0b0 rather than 98's
  * #c0c0c0, a step deeper so the white fields sit further forward and the
  * black text on the grey (9.68:1) still reads easily. The title navy is
- * brighter than 98's #000080, #0000d0, so an accent-coloured label is
- * legible on the grey (5.07:1) and still carries white text (10.99:1)
- * where it is a ground.
+ * brighter than 98's #000080, #0000b8, so an accent-coloured label is
+ * legible on the grey (5.72:1), on the hover ground (4.75:1) and still
+ * carries white text (12.41:1) where it is a ground.
  *
  * Every status colour is darkened from 98's own until it clears WCAG AA on
  * all four surfaces, including under a diff tint
@@ -35,8 +35,8 @@ html[data-theme="win98"],
   --text: #000000;
   --text-muted: #1a1a1a;
   --text-dim: #333333;
-  --accent: #0000d0;
-  --accent-hover: #3d7bff;
+  --accent: #0000b8;
+  --accent-hover: #2b62e0;
   --accent-contrast: #ffffff;
   --user-bg: #ffffff;
   --assistant-bg: #ffffff;
@@ -313,6 +313,17 @@ html[data-theme="win98"] pre {
    border to read as a tile at all. */
 html[data-theme="win98"] .settings-theme-fill {
   border: 1px solid #000000;
+}
+
+/* The swatch grid. Fifteen columns fit a desktop's 428px, but a phone's
+   320px leaves each tile about 19px wide, and "Windows 98" does not fit
+   in that. The theme's own name is the one that needs the room, so the
+   grid drops to five columns when the window is narrow: the names are
+   wider, and the whole set still reads. */
+@media (max-width: 640px) {
+  html[data-theme="win98"] .settings-theme-options {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 /* --- The icons. Windows 98 drew its toolbar icons as small colored

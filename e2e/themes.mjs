@@ -70,18 +70,24 @@ export async function checkThemes({ browser, base, artifacts }) {
         await page.locator(".settings-theme-options").getByRole("radio").evaluateAll((radios) => radios.map((input) => input.value)),
         themes.map((theme) => theme.id),
       );
-      // A fresh profile follows the system and has stored nothing, so System is picked last:
-      // picking the checked swatch changes nothing.
+      // A fresh profile has stored nothing, so it takes the build's default
+      // palette; "System" still means the system's scheme, and picking it
+      // changes nothing until the system changes.
       const [system, ...palettes] = themes;
-      assert.equal(await radio(system.label).isChecked(), true);
-      await expectTheme("light");
+      const [fallback] = palettes;
+      assert.equal(await radio(fallback.label).isChecked(), true);
+      await expectTheme(fallback.id);
       assert.equal(await page.evaluate(() => localStorage.getItem("pi-theme")), null);
       for (const { id, label } of [...palettes, system]) {
         const resolved = id === "auto" ? "light" : id;
         await pick(label);
         await expectTheme(resolved);
         assert.equal(await radio(label).isChecked(), true);
-        assert.equal(await page.evaluate(() => localStorage.getItem("pi-theme")), id);
+        // Picking the palette that is already showing writes nothing: the
+        // choice was never changed, so there is nothing to remember. Any
+        // other palette is stored under its own id.
+        const stored = await page.evaluate(() => localStorage.getItem("pi-theme"));
+        if (id !== fallback.id) assert.equal(stored, id);
         assert.equal(await page.locator(".settings-theme-options").evaluate((group) => {
           const box = group.getBoundingClientRect();
           return [...group.querySelectorAll(".settings-theme-name")].every((name) => {

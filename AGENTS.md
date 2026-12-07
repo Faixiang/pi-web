@@ -1,5 +1,12 @@
 # Pi Web - Development Notes
 
+> **This is the Windows 98 build of Pi Web.** It is a separate project from
+> the upstream (`agegr/pi-web`): its own package name (`pi-web-win98`), its
+> own version line, its own releases. The upstream is the `upstream` remote
+> and the source of everything except the skin. See
+> [Relationship to upstream](#relationship-to-upstream) in README.md and
+> [docs/win98-architecture.md](./docs/win98-architecture.md).
+
 ## Quick Start
 
 ```bash
@@ -9,6 +16,72 @@ npm run dev   # port 30141
 Typecheck: `node_modules/.bin/tsc --noEmit` · Lint: `npm run lint`
 
 **Never run `next build` during dev**: it pollutes `.next/` and breaks `npm run dev`.
+
+### The toolbox
+
+**[docs/agents/toolbox.md](./docs/agents/toolbox.md) says which tool to
+reach for and how to use it** — the icon mechanism, the colour checks, the
+build, the release, the deployment, the browser checks, and the upstream
+workflow. Read it before touching the skin, the build or the deployment.
+
+It exists because each of those cost a wrong turn first, and because this
+app's tests assert on rendered HTML: a change to an element's attributes,
+their order or its class string breaks tests that have nothing to do with
+what you are doing. The wrong turns are listed at its end.
+
+### The map
+
+**[docs/pi-web-structure.md](./docs/pi-web-structure.md) says what is where.**
+The layers, the data flow from the composer to the model and back, the 71
+API routes, the heavy files in each layer, and what this fork changed and
+why it is where it is. Read it to find the thing you are about to change.
+
+---
+
+## The layers
+
+| Layer | Size | Holds | Touch it when |
+| --- | --- | --- | --- |
+| `app/` | 26k lines | The pages and the **71 API routes** (`app/api/**/route.ts`) | An endpoint, a page, or the security boundary (`proxy.ts`) |
+| `components/` | 65k lines | React components. The weight is in `AppShell` (3.2k), `ChatInput` (3.1k), `SessionSidebar` (3.1k), `MessageView` (2.5k) | Anything on screen |
+| `hooks/` | 14k lines | Client state. `useAgentSession` (2.7k) is the client's state machine; the rest are platform behaviour and rendering performance | A session's client-side behaviour |
+| `lib/` | 120k lines | The domain logic: `mcp-*` (20), `file-*` (18), `session-*` (14), `model-*` (11), the agent core (8) | A rule, not a screen |
+| `public/` | — | Static assets, including this fork's `win98/` icons | An icon or an asset |
+| `bin/` | 1.2k lines | The CLI entry point | The command line |
+| `e2e/` | 3.7k lines | Browser regression tests (`npm run test:e2e`) | Anything that only shows in a browser |
+| `demo/` | 48k lines | The static demo, **frozen**: it keeps its own copies and is not synced with the app | Only a task about the demo |
+
+## The shape of a change
+
+**A message's whole path**, so it is clear which layer a change lands in:
+
+```
+components/ChatInput.tsx
+  → hooks/useAgentSession.ts  (lib/useSessionModels.ts for the model)
+  → POST /api/agent/[id]      (lib/rpc-manager.ts starts the session server-side)
+  → GET  /api/agent/[id]/events   (SSE back to the client)
+  → components/MessageView.tsx
+```
+
+Two pivots carry most of the weight: `lib/rpc-manager.ts` on the server
+and `hooks/useAgentSession.ts` on the client. The event shapes between
+them are `lib/agent-events.ts`.
+
+## Which tool for which job
+
+| The job | The tool | The check |
+| --- | --- | --- |
+| A domain rule | Edit the file in `lib/` | Its unit test in the same name |
+| Something on screen | Edit the component, and the CSS beside it | The unit test that owns it; a browser check for what only shows there |
+| An endpoint | `app/api/**/route.ts` | `curl` against the running server |
+| A colour or a token | `app/win98.css` | `node --experimental-strip-types --test app/status-color-contrast.test.mjs` |
+| An icon | `scripts/build-win98-icons.mjs`, then `npm run build:icons` | Look at it — see toolbox §5 |
+| A theme's whole behaviour | `e2e/themes.mjs` | `npm run test:e2e` |
+| The rendered page | Playwright (see toolbox §9) | The screenshot, and no console errors |
+| The build | `npm run build` (turbopack) | `npm run test:e2e` with `E2E_SERVER_MODE=start` |
+| A release | `.github/workflows/publish.yml` | The Release page, and **no npm version** |
+| The running service | `P:\Github\Tool\scripts\deploy-piweb-win98.ps1` | `http://127.0.0.1:30144/` |
+| Upstream's changes | `git fetch upstream && git rebase upstream/main` | `npm test` — no new failures |
 
 ### Dev server troubleshooting
 
@@ -120,6 +193,9 @@ app/api/
 
 Design decisions and traps live in `docs/agents/`, one note per area. Read every note whose files a change touches before making it. Add new notes to the area's file, not here.
 
+- [toolbox.md](docs/agents/toolbox.md): which tool to reach for and how to use it: the icon mechanism (the `<image>` inside the same `<svg>`, and the three ways that break the tests), the colour and contrast checks, the turbopack build, the release and its version line, the deployment and the guardian, the browser checks, the scheduled tasks, and the upstream workflow. Read it before touching the skin, the build, the release or the deployment.
+- [pi-web-structure.md](docs/pi-web-structure.md): what is where — the layers and their sizes, the path a message takes from the composer to the model and back, the 71 API routes, the heavy files in each layer, what this fork changed and why it is where it is, and a table of "I want to change X, where do I look". Read it to find the thing you are about to change.
+- [win98-architecture.md](docs/win98-architecture.md): how the Windows 98 theme is put together — the three layers (tokens, the override layer, the pictures), the palette and why each colour is what it is, the bevel, the icon mechanism, and how to add a colour, an icon or a themed element.
 - [sessions.md](docs/agents/sessions.md): AgentSession lifecycle, `!` commands, fork and branching, session file reads and rewrites, SSE reconnect and running state, history caches, the Debug panel. Files: `lib/rpc-manager.ts`, `lib/agent-session-wrapper.ts`, `lib/extension-ui-host.ts`, `lib/rpc-session-lifecycle.ts`, `lib/startup-issues.ts`, `lib/session-reader.ts`, `lib/session-fork*.ts`, `lib/session-file-write.ts`, `lib/session-delete.ts`, `lib/normalize.ts`, `lib/types.ts`, `lib/image-content.ts`, `lib/idle-message-read.ts`, `lib/session-view-cache.ts`, `lib/session-view-prefetch.ts`, `lib/highlight-queue.ts`, `hooks/useAgentSession.ts`, `hooks/useExtensionUi.ts`, `hooks/useSessionEventStream.ts`, `app/api/agent/**`, `app/api/sessions/**`, `components/BranchNavigator.tsx`, `lib/debug-*.ts`, `lib/chat-toolbar-feed.ts`, `lib/agent-events.ts`, `app/debug-panel.css`, `app/session-info.css`, `lib/stream-client.ts`, `lib/page-stream-registry.ts`, `lib/page-debug.ts`, `lib/file-watch-registry.ts`, `components/DebugPanel.tsx`, `components/debug-panel-state.ts`.
 - [chat-transcript.md](docs/agents/chat-transcript.md): the chat transcript's rendering (messages, tool cards and their SSE events, Markdown, code, math, diagrams, notices, streaming, turn grouping, row performance) and the composer's focus and auto-grow. Files: `components/MessageView.tsx`, `lib/message-display.ts`, `lib/message-keys.ts`, `lib/patch.ts`, `components/FileViewer.tsx` (diffs), `lib/file-viewer-source.ts`, `components/MarkdownBody.tsx`, `lib/markdown.ts`, `lib/markdown-blocks.ts`, `lib/streaming-message.ts`, `hooks/useStreamingSelector.ts`, `hooks/useSkipOffscreenRows.ts`, `lib/turn-duration.ts`, `lib/tool-clock.ts`, `lib/tool-fields.ts`, `components/MermaidBlock.tsx`, `components/SvgBlock.tsx`, `lib/prism-languages.ts`, `lib/prism-language-table.ts`, `hooks/usePrismLanguages.ts`, `components/CodemodeToolView.tsx`, `components/ExpandableBlock.tsx`, `components/ExtensionStatusBar.tsx`, `components/ExtensionWidgets.tsx`, `components/CustomUiKeyInput.tsx`, `lib/extension-ui-theme.ts`, `components/AnsiText.tsx`, `lib/transcript-notices*.ts`, `lib/notice-queue.ts`, `hooks/useNoticeQueue.ts`, `components/TranscriptNotices.tsx`, `app/api/notices/**`, `lib/draft-store.ts`, `components/ChatWindow.tsx`, `lib/chat-lazy-load.ts`, `lib/chat-drop.ts`, `hooks/useTranscriptScroll.ts`, `components/ChatInput.tsx`, `lib/composer-*.ts`, `hooks/useTokenMenu.ts`.
 - [session-sidebar.md](docs/agents/session-sidebar.md): the session sidebar (project groups, pins, archive, rows, toolbar and layouts), session search, the new-session bar, `#` session mentions, a session or folder that is gone. Files: `lib/session-tree.ts`, `lib/session-ui-state*.ts`, `lib/unread-markers.ts`, `lib/user-attention.ts`, `lib/sidebar-prefs.ts`, `lib/sidebar-actions.ts`, `lib/forget-requested-cwd.ts`, `lib/panel-tab-order.ts`, `lib/sidebar-menus.ts`, `lib/sidebar-open.ts`, `lib/session-links.ts`, `lib/session-search*.ts`, `lib/session-reference*.ts`, `lib/session-markdown.ts`, `lib/session-fuzzy.ts`, `lib/session-drag.ts`, `components/SessionReferenceBlock.tsx`, `components/open-session-context.ts`, `lib/favicon-badge.ts`, `lib/new-session-context.ts`, `lib/initial-navigation.ts`, `lib/tab-session.ts`, `hooks/useSessionUiState.ts`, `hooks/useSessionCatalog.ts`, `hooks/useWorktreeListing.ts`, `hooks/useCustomProjectPath.ts`, `hooks/useSidebarMotion.ts`, `hooks/useGroupDrag.ts`, `hooks/useFilesPlacement.ts`, `hooks/useResizablePanel.ts`, `components/SessionSidebar.tsx`, `components/PiWebTitle.tsx`, `components/SessionTree.tsx`, `components/SidebarMenu.tsx`, `components/SidebarToast.tsx`, `components/SidebarIcons.tsx`, `components/ProjectWorktreePicker.tsx`, `components/NewSessionContextBar.tsx`, `components/WorktreeCreateForm.tsx`, `handleNewSession`, `handleSelectSession` and the bar's handlers in `components/AppShell.tsx`.

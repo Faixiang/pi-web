@@ -1,6 +1,11 @@
-// Settings shows these as swatches: System, then the light row, then the
-// dark row, then a row of three: the high-contrast pair and Zenburn.
-// The rows line up by hue: each light theme sits above its dark counterpart; Rose and Slate have none.
+// Settings shows these as swatches: System, the light row, the dark row,
+// then a row of three: the high-contrast pair and Zenburn. The rows line up
+// by hue: each light theme sits above its dark counterpart; Rose and Slate
+// have none.
+//
+// The order is the upstream's: "System" first, and the settings panel and
+// the theme e2e both read it. This build's own theme sits with the light
+// row, where a light theme belongs.
 export const THEME_OPTIONS = [
   { id: "auto", label: "settings.themeSystem", scheme: null },
   { id: "win98", label: "settings.themeWin98", scheme: "light" },
@@ -37,10 +42,11 @@ export function isDarkTheme(theme: ResolvedTheme): boolean {
  * The theme a browser with no preference of its own gets.
  *
  * The app follows the system by default, but this build leads with the
- * Windows 98 theme: it is the one the build was made for. Anyone who asks
- * for the system by name still gets the system.
+ * Windows 98 theme: it is the one the build was made for. The system is
+ * still what "auto" means, and a browser that has stored a preference of
+ * its own is never overridden.
  */
 export const DEFAULT_THEME: ResolvedTheme = "win98";
 
 // Apply the saved palette before first paint, including when storage is blocked.
-export const THEME_INIT_SCRIPT = `(function(){var t="auto";try{var s=localStorage.getItem("pi-theme");if(${JSON.stringify(THEME_OPTIONS.map((option) => option.id))}.includes(s))t=s}catch(e){}if(t==="auto")t=${JSON.stringify(DEFAULT_THEME)};var r=document.documentElement;r.dataset.theme=t;r.classList.toggle("dark",${JSON.stringify(DARK_THEMES)}.includes(t))})();`;
+export const THEME_INIT_SCRIPT = `(function(){var t=${JSON.stringify(DEFAULT_THEME)};try{var s=localStorage.getItem("pi-theme");if(${JSON.stringify(THEME_OPTIONS.map((option) => option.id))}.includes(s))t=s}catch(e){}if(t==="auto")t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var r=document.documentElement;r.dataset.theme=t;r.classList.toggle("dark",${JSON.stringify(DARK_THEMES)}.includes(t))})();`;
