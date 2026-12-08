@@ -499,7 +499,7 @@ and the symptom is silent: the service is up now, and nothing restarts it
 after a crash or a reboot.
 
 ```powershell
-Get-ScheduledTask | Where-Object TaskName -like 'PiWeb-Win98*' |
+Get-ScheduledTask | Where-Object TaskName -like 'PiWeb*' |
   Select-Object TaskName, @{n='Enabled';e={$_.Settings.Enabled}}
 ```
 
@@ -513,4 +513,15 @@ $settings  = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGo
 
 `RunLevel: Limited` and the default `DisallowStartIfOnBatteries` are both
 wrong for a task that has to keep a service alive on a laptop.
+
+**Registering a task needs an elevated shell.** A non-elevated
+`Register-ScheduledTask` fails with `Access is denied`, so the tasks
+cannot be repaired from an ordinary session.
+`P:\Github\Tool\scripts\register-piweb-tasks.ps1` puts both builds' tasks
+back and checks that they came up enabled.
+
+**They can be removed from outside.** A cleanup that runs with
+administrative rights will remove them, and nothing in the repository
+notices — the service is simply never restarted again. Check them after
+anything that touches the machine's scheduled tasks.
 

@@ -4,6 +4,28 @@
 
 ---
 
+## 0. 需要一次管理員權限（優先）
+
+**排程任務被刪了。** 四個任務（`PiWeb-AutoStart`、`PiWeb-Guard`、
+`PiWeb-Win98-AutoStart`、`PiWeb-Win98-Guard`）都不在排程器裡了，磁碟上也沒有
+任務檔。推測是被某個以系統權限執行的清理動作移除的 —— 一般權限的
+`Register-ScheduledTask` 會回 `Access is denied`，所以也無法從普通 session 重建。
+
+**症狀**：服務現在還在跑（手動啟動的），但開機不會自啟、崩潰不會重啟。
+
+**處置**：以系統管理員執行
+
+```powershell
+Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "P:\Github\Tool\scripts\register-piweb-tasks.ps1"'
+```
+
+腳本會重建四個任務（兩個 build 各自的），並印出它們的 Enabled 狀態。
+
+**做這件事前**，先確認 `P:\Github\Tool\scripts\start-piweb.ps1` 與
+`start-piweb-win98.ps1` 都還在 —— 守護邏輯在腳本裡，exe 只是呼叫它。
+
+---
+
 ## 1. 「Session info」按鈕的突兀大框
 
 **症狀**：聊天頁頂部工具列右側的「Session info」按鈕，在 Win98 主題下是一個突兀的大凸框（其他圖標按鈕都是小方塊）。
