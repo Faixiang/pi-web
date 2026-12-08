@@ -21,22 +21,20 @@
 
 ## 快速开始
 
-Pi Web 要求 Node.js 22.19.0 或更高版本。先用 `node --version` 检查版本，然后运行：
+> **这是 Windows 98 版的 Pi Web**，独立于上游（`agegr/pi-web`）：有自己的包名
+> （`pi-web-win98`）、自己的版本线、自己的发布页。它不在 npm 上。
+
+Pi Web 要求 Node.js 22.19.0 或更高版本。先用 `node --version` 检查版本。
+
+从 [发布页](https://github.com/Faixiang/pi-web/releases) 下载一份，解压后运行：
 
 ```bash
-npx @agegr/pi-web@latest
+node bin/pi-web.js
 ```
 
 服务就绪后，命令行会尝试自动打开浏览器。如果没有打开，请访问 [http://127.0.0.1:30141](http://127.0.0.1:30141)。Pi Web 默认仅监听 `127.0.0.1`。
 
 如果尚未配置模型 Provider，请打开**模型（Models）**面板登录或添加 API Key。
-
-如需全局安装 `pi-web` 命令：
-
-```bash
-npm install -g @agegr/pi-web@latest
-pi-web
-```
 
 命令：
 
@@ -45,10 +43,27 @@ pi-web version          # 打印已安装的版本
 pi-web status           # 列出正在运行的服务
 pi-web stop [--port N]  # 停止正在运行的服务
 pi-web open [--port N]  # 在浏览器中打开正在运行的服务
-pi-web update [--check] # 更新全局 npm 安装
+pi-web update [--check] # 检查是否有新版本
 ```
 
-更新时先运行 `pi-web stop`，再运行 `pi-web update`（也可以再次执行同一条安装命令）。卸载时运行 `npm uninstall -g @agegr/pi-web`。
+更新时先运行 `pi-web stop`，再下载新版本替换目录。卸载时删除该目录。
+
+从源码构建：
+
+```bash
+git clone https://github.com/Faixiang/pi-web.git
+cd pi-web
+npm ci
+npm run build          # turbopack；webpack 构建需要的内存比笔记本给的多
+node bin/pi-web.js
+```
+
+图标来自上游的图标包，仓库里不保存，需要时自行获取：
+
+```bash
+git clone https://github.com/trapd00r/win95-winxp_icons vendor/win95-winxp_icons
+npm run build:icons
+```
 
 ## 配置
 
@@ -104,7 +119,7 @@ macOS 或 Linux：
 HTTP_PROXY=http://127.0.0.1:7890 \
 HTTPS_PROXY=http://127.0.0.1:7890 \
 NO_PROXY=localhost,127.0.0.1 \
-npx @agegr/pi-web@latest
+node bin/pi-web.js
 ```
 
 Windows PowerShell：
@@ -113,7 +128,7 @@ Windows PowerShell：
 $env:HTTP_PROXY = "http://127.0.0.1:7890"
 $env:HTTPS_PROXY = "http://127.0.0.1:7890"
 $env:NO_PROXY = "localhost,127.0.0.1"
-npx @agegr/pi-web@latest
+node bin/pi-web.js
 ```
 
 ## 注意事项

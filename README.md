@@ -70,6 +70,20 @@ git clone https://github.com/trapd00r/win95-winxp_icons vendor/win95-winxp_icons
 npm run build:icons
 ```
 
+### The one-click launcher (Windows)
+
+`scripts/windows/` holds the source of a small executable that starts the
+build and opens the browser. It calls the same guardian script the
+scheduled tasks call, and it does nothing if the server is already up.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/build-launcher.ps1
+```
+
+It needs no toolchain beyond Windows — the .NET Framework compiler ships
+with the system. The script writes the launcher to
+`P:\Github\Tool\scripts\` and puts a copy on the desktop.
+
 ## Configuration
 
 For port and hostname, command-line options override the corresponding environment variables. Either `--no-open` or `PI_WEB_NO_OPEN=1` disables automatic browser opening. Run `pi-web --help` (or `-h`) to print startup options and exit without starting the server. Unknown options exit with an error.
@@ -124,7 +138,7 @@ On macOS or Linux:
 HTTP_PROXY=http://127.0.0.1:7890 \
 HTTPS_PROXY=http://127.0.0.1:7890 \
 NO_PROXY=localhost,127.0.0.1 \
-npx @agegr/pi-web@latest
+node bin/pi-web.js
 ```
 
 On Windows PowerShell:
@@ -133,7 +147,7 @@ On Windows PowerShell:
 $env:HTTP_PROXY = "http://127.0.0.1:7890"
 $env:HTTPS_PROXY = "http://127.0.0.1:7890"
 $env:NO_PROXY = "localhost,127.0.0.1"
-npx @agegr/pi-web@latest
+node bin/pi-web.js
 ```
 
 ## Notes

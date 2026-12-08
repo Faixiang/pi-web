@@ -1,26 +1,32 @@
 # Release Checklist
 
-This repo publishes three artifacts for each release:
+This repo publishes two artifacts for each release:
 
-- npm package: `@agegr/pi-web`, published by GitHub Actions (`.github/workflows/publish.yml`) when a `v*` tag is pushed
-- Docker image: `ghcr.io/agegr/pi-web`, tagged `<version>`, `<major>.<minor>` and `latest`, published by the same workflow on the same tag (see [docker.md](./docker.md))
-- GitHub Release: `agegr/pi-web`
+- **GitHub Release**: `Faixiang/pi-web`, with a tarball and a zip of the built
+  app, produced by GitHub Actions (`.github/workflows/publish.yml`) when a `v*`
+  tag is pushed
+- **Docker image**: `ghcr.io/Faixiang/pi-web`, tagged `<version>`, `<major>.<minor>`
+  and `latest`, published by the same workflow on the same tag (see
+  [docker.md](./docker.md))
+
+**It is not on npm.** The package is named `pi-web-win98` and marked
+`private`, so it cannot be published to a registry, and the update check
+reads this repository's releases instead. There is no npm token, no trusted
+publisher and nothing to rotate.
+
+> The upstream project publishes to npm under its own name; this build does
+> not, and never should — see [Relationship to upstream](../README.md).
 
 Use this checklist from a clean `main` checkout.
 
-## 0. One-time Setup: npm Trusted Publishing
+## 0. One-time Setup
 
-The publish workflow authenticates to npm with Trusted Publishing (OIDC). No npm token exists anywhere, so nothing expires or needs rotating.
+Nothing to configure for npm. The GitHub Release needs no secret: the
+workflow uses the repository's built-in `GITHUB_TOKEN`.
 
-On npmjs.com, open `@agegr/pi-web` → Settings → Trusted Publisher → GitHub Actions and enter:
-
-- Organization or user: `agegr`
-- Repository: `pi-web`
-- Workflow filename: `publish.yml`
-- Environment: leave empty
-- Permissions: `npm publish` only. The workflow publishes directly; `npm stage publish` (a staged version that waits for a maintainer's 2FA approval) is not used.
-
-Renaming the workflow file breaks publishing until this entry is updated. Settings → Publishing access is set to "Require two-factor authentication and disallow bypass 2fa tokens": Trusted Publishing is not a token and keeps working, and a manual `npm publish` still works with a 2FA prompt.
+For the Docker image, make sure the repository's packages can be written by
+its Actions (Settings → Actions → General → Workflow permissions → Read and
+write permissions).
 
 ## 1. Preflight
 
@@ -30,24 +36,29 @@ git status --short --branch
 git log --oneline --decorate -5
 git rev-list --left-right --count main...origin/main
 gh auth status
-node -e "const p=require('./package.json'); console.log(p.version)"
+node -e "const p=require('./package.json'); console.log(p.name, p.version)"
 gh run list --branch main --workflow ci.yml --limit 1
 ```
 
 Expected:
 
 - `git status` is clean: `npm version` refuses a dirty tree.
-- `main` and `origin/main` are aligned (`0	0`), and every commit meant for this release is on `origin/main`. A commit merged only locally has had no CI run: push `main` first and wait for CI.
+- `main` and `origin/main` are aligned (`0	0`), and every commit meant for
+  this release is on `origin/main`. A commit merged only locally has had no
+  CI run: push `main` first and wait for CI.
 - GitHub is authenticated as an account that can push and create releases.
-- CI on the commit you are releasing passed. The publish workflow only builds; it does not lint or test.
+- CI on the commit you are releasing passed. The publish workflow only
+  builds; it does not lint or test.
 
-Nothing is built locally, so a running dev server on 30141 is safe, and a local `.next/server/route-cache/` cannot leak into the package: CI builds from a fresh checkout.
+Nothing is built locally, so a running dev server on 30141 is safe, and a
+local `.next/server/route-cache/` cannot leak into the release: CI builds
+from a fresh checkout.
 
 Before bumping, confirm the next version is free (replace `<version>`):
 
 ```bash
-npm view @agegr/pi-web@<version> version --registry https://registry.npmjs.org/   # expect E404
 git ls-remote --tags origin v<version>                                            # expect empty
+gh release view v<version>                                                        # expect not found
 ```
 
 ## 2. Bump, Commit and Tag
@@ -64,7 +75,9 @@ The release script runs:
 npm version patch -m "Release v%s"
 ```
 
-It bumps `package.json` and `package-lock.json`, commits them as `Release v<version>`, and creates the annotated tag `v<version>`. Nothing leaves your machine yet.
+It bumps `package.json` and `package-lock.json`, commits them as
+`Release v<version>`, and creates the annotated tag `v<version>`. Nothing
+leaves your machine yet.
 
 For a minor (or major) release, name the bump yourself:
 
@@ -72,7 +85,10 @@ For a minor (or major) release, name the bump yourself:
 npm version minor -m "Release v%s"
 ```
 
-Choosing the bump: look at `git log --oneline v<previous>..HEAD`. A batch of `feat:` commits (new UI, new commands, new settings) is a minor; only fixes and small adjustments is a patch. Decide before pushing, since a published version cannot be reused.
+Choosing the bump: look at `git log --oneline v<previous>..HEAD`. A batch of
+`feat:` commits (new UI, new commands, new settings) is a minor; only fixes
+and small adjustments is a patch. Decide before pushing, since a published
+version cannot be reused.
 
 Check the result before pushing:
 
@@ -81,18 +97,24 @@ git show --stat HEAD
 git tag --points-at HEAD
 ```
 
-## 3. Push: CI Publishes to npm and GHCR
+## 3. Push: CI Builds the Release and the Image
 
 ```bash
 git push origin main v<version>
 ```
 
-Push the release tag by name. Do not use `git push --tags`: the local checkout holds tags fetched from contributor forks that are not on origin, and `--tags` publishes them (it leaked a stray `v0.10.5`, on a commit that is on no branch, during the v0.11.0 release). If you ever need `--tags`, compare `git tag` with `git ls-remote --tags origin` first.
+Push the release tag by name. Do not use `git push --tags`: the local
+checkout holds tags fetched from contributor forks that are not on origin,
+and `--tags` publishes them.
 
-The tag starts the Release workflow (`publish.yml`). Its `check-tag` job fails the run at once if the tag is not `v` + the `package.json` version; after it, two jobs run side by side:
+The tag starts the Release workflow (`publish.yml`). Its `check-tag` job
+fails the run at once if the tag is not `v` + the `package.json` version;
+after it, two jobs run side by side:
 
-- `npm` runs `npm ci`, `npm run build` and `npm publish --access public`. It takes about three minutes.
-- `container` builds `linux/amd64` and `linux/arm64` images and pushes them to GHCR. The arm64 half runs under QEMU: the v0.14.1 build took 33 minutes of its 45-minute timeout.
+- `release` builds with turbopack, packs the app without the build cache,
+  and attaches a tarball and a zip to the GitHub Release.
+- `container` builds `linux/amd64` and `linux/arm64` images and pushes them
+  to GHCR. The arm64 half runs under QEMU and takes the longest.
 
 Follow it:
 
@@ -101,26 +123,23 @@ gh run list --workflow publish.yml --limit 1
 gh run watch <run-id> --exit-status
 ```
 
-The same push to `main` also redeploys the demo (`demo-pages.yml`), since the release commit changes `package.json`.
+The same push to `main` also redeploys the demo (`demo-pages.yml`), since
+the release commit changes `package.json`.
 
 Notes:
 
-- `gh run watch` can return a non-zero exit while the run is still going (it did on the long container build). Check `gh run view <run-id>` before treating it as a failure.
+- `gh run watch` can return a non-zero exit while the run is still going.
+  Check `gh run view <run-id>` before treating it as a failure.
 
-- A newly published version may take a few minutes to show up. `npm view @agegr/pi-web@<version> version` can return E404 and `npm view @agegr/pi-web version` can show the previous version even though the workflow log printed `+ @agegr/pi-web@<version>`. This is registry propagation, not a failed publish: do not re-run the workflow. Poll the registry until the version appears:
+- The Release notes are generated from the commits by the workflow
+  (`generate_release_notes`). Edit them on the Release page if they need
+  more than a list.
 
-```bash
-curl -s https://registry.npmjs.org/@agegr%2Fpi-web/<version> | head -c 80   # JSON once it exists, "version not found" before
-npm view @agegr/pi-web dist-tags --registry https://registry.npmjs.org/
-npm view @agegr/pi-web versions --json --registry https://registry.npmjs.org/
-```
+### The workflow failed
 
-- The package carries a provenance statement linking it to the workflow run; the npm page shows it.
-
-If the workflow fails before `npm publish` succeeds, the version is still free:
-
-- A passing cause (npm or GitHub outage): `gh run rerun <run-id>`.
-- A code or config fix: land it on `main`, then move the tag to the fixed commit and push it again. This is safe only while npm does not have the version (check with the `curl` above):
+- A passing cause (a GitHub outage): `gh run rerun <run-id>`.
+- A code or config fix: land it on `main`, then move the tag to the fixed
+  commit and push it again:
 
 ```bash
 git tag -d v<version>
@@ -129,164 +148,83 @@ git tag -a v<version> -m "Release v<version>"
 git push origin main v<version>
 ```
 
-- An `ENEEDAUTH` or 404 on `npm publish` means the Trusted Publisher entry (step 0) does not match this repository and `publish.yml`.
-
-If the `container` job fails after npm has the version, the tag can no longer move. A passing cause: `gh run rerun <run-id> --failed`, which reruns that job only; image tags are overwritten, so a partial push does no harm. A rerun builds the tagged commit again, so a fix to the Dockerfile or the workflow reaches GHCR only with the next release.
-
 ### Pushed the tag too early
 
-If the tag went out before the release was ready (a commit still missing, say), cancel the Release run before `npm publish` runs:
+If the tag went out before the release was ready, cancel the run:
 
 ```bash
 gh run cancel <run-id>
-curl -s https://registry.npmjs.org/@agegr%2Fpi-web/<version> | head -c 80   # still "version not found"
 ```
 
-Then either move the tag once the fix is on `main`, as above, or release the next patch instead. The second leaves an unpublished `v<version>` tag on origin, as `v0.14.0` was: base the next release notes on the last version that was published, and say there that the skipped tag was never released.
+Then either move the tag once the fix is on `main`, as above, or release the
+next patch instead. The second leaves an unpublished `v<version>` tag on
+origin: base the next release notes on the last version that was released,
+and say there that the skipped tag was never released.
 
-## 4. Generate Release Notes from Commits
+## 4. Install It
 
-Use the previous release tag as the base.
+The release carries the built app. To run it:
 
 ```bash
-git log --oneline --decorate v<previous>..v<version>
-git log --format='%h%x09%s%n%b' v<previous>..v<version>
-git diff --stat v<previous>..v<version>
+tar xzf pi-web-win98-v<version>.tar.gz
+cd package
+npm ci --omit=dev
+node bin/pi-web.js
 ```
 
-Write the release notes from those commits, not from memory. Include both Chinese and English sections. Keep commit hashes or PR numbers next to each item when useful.
+On the machine that runs it every day, the install is a directory and the
+guardian:
 
-- Check commands, flags and setting names against `README.md` and the code before writing them down.
-- Thank outside contributors by name: `git log --format='%h %an | %s' v<previous>..v<version>` lists authors, and the previous release's notes show the style.
-- Open with the install/upgrade command (`npm install -g @agegr/pi-web@latest`), as earlier releases did.
-- Write the notes to a file outside the repo (for example `NOTES=$(mktemp)`), or pass them through stdin as shown below. A `release-notes.md` in the repo root is an untracked file in the next release's `git status`.
-
-Suggested structure:
-
-```markdown
-## 中文
-
-基于 `v<previous>..v<version>` 的提交整理。
-
-### 新增
-
-- ...
-
-### 修复
-
-- ...
-
-### 改进
-
-- ...
-
-### 内部调整
-
-- 发布 npm 包 `@agegr/pi-web@<version>`。
-
-## English
-
-Prepared from commits in `v<previous>..v<version>`.
-
-### Added
-
-- ...
-
-### Fixed
-
-- ...
-
-### Improved
-
-- ...
-
-### Internal
-
-- Published npm package `@agegr/pi-web@<version>`.
+```
+P:\Github\Tool\pi-web-win98\          the built app
+P:\Github\Tool\scripts\deploy-piweb-win98.ps1    build and install it
+P:\Github\Tool\scripts\start-piweb-win98.ps1    start it, and keep it up
 ```
 
-## 5. Create or Update the GitHub Release
+Two scheduled tasks use the second script: `PiWeb-Win98-AutoStart` at
+logon, and `PiWeb-Win98-Guard` every ten minutes. **Check that both are
+enabled** — a task registered with `Register-ScheduledTask` can come up
+disabled, and the symptom is silent: the service is up now and nothing
+restarts it.
 
-Create a new release:
+See [agents/toolbox.md](./agents/toolbox.md) §7 for the details.
+
+## 5. Update the Running Copy
 
 ```bash
-gh release create v<version> \
-  --repo agegr/pi-web \
-  --verify-tag \
-  --title "v<version>" \
-  --notes-file "$NOTES"
+cd /u/WindowsXPPI-Web
+git fetch origin
+git rebase upstream/main      # if the upstream has moved
+git pull origin main
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File "P:\Github\Tool\scripts\deploy-piweb-win98.ps1"
 ```
 
-If the release already exists and only the notes need updating:
+The deploy script copies the build into the install directory and restarts
+the service. Without `-NoBuild` it also runs the build, which takes a long
+time.
 
-```bash
-gh release edit v<version> \
-  --repo agegr/pi-web \
-  --notes-file "$NOTES"
-```
+## 6. Release Notes
 
-You can avoid a temporary file by passing notes through stdin:
+The workflow generates them from the commits. The upstream's format, kept
+here for the same purpose:
 
-```bash
-gh release edit v<version> --repo agegr/pi-web --notes-file - <<'EOF'
-## 中文
+### 中文
 
-...
+#### 新增
 
-## English
+#### 修复
 
-...
-EOF
-```
+#### 改进
 
-## 6. Final Verification
+#### 内部调整
 
-```bash
-gh release view v<version> --repo agegr/pi-web
-gh run list --workflow publish.yml --limit 1
-npm view @agegr/pi-web@<version> version --registry https://registry.npmjs.org/
-npm view @agegr/pi-web dist-tags --registry https://registry.npmjs.org/
-git status --short --branch
-git log --oneline --decorate -3
-git ls-remote --tags origin
-```
+### English
 
-Check that the image can be pulled without signing in:
+#### Added
 
-```bash
-T=$(curl -s "https://ghcr.io/token?scope=repository:agegr/pi-web:pull" | node -p 'JSON.parse(require("fs").readFileSync(0)).token')
-for tag in <version> <major>.<minor> latest; do
-  printf '%s: ' "$tag"
-  curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $T" \
-    -H 'Accept: application/vnd.oci.image.index.v1+json' \
-    "https://ghcr.io/v2/agegr/pi-web/manifests/$tag"
-done
-```
+#### Fixed
 
-Expected:
+#### Improved
 
-- GitHub Release exists and is not a draft unless intentionally published as one.
-- The Release run for `v<version>` succeeded, both its `npm` and `container` jobs.
-- npm exact version resolves and `latest` points at it (allow a few minutes, see step 3).
-- Every image tag answers `200`.
-- `git ls-remote --tags origin` shows no tag you did not mean to publish.
-- `main` is aligned with `origin/main`.
-- `HEAD` points at the release commit and `v<version>` tag.
-
-## Example Packages
-
-The two web card examples are published to npm from their folders, so a user who installed Pi Web from npm can try them with one `pi install`: `@agegr/pi-ask-user` (`examples/pi-ask-user`) and `@agegr/pi-tic-tac-toe` (`examples/pi-tic-tac-toe`). They are not part of a Pi Web release and have their own versions. Publish one by hand, with npm's 2FA prompt, only when its folder changed since its last version.
-
-```bash
-cd examples/pi-ask-user          # or examples/pi-tic-tac-toe
-npm view @agegr/pi-ask-user version --registry https://registry.npmjs.org/   # the last published version (E404 before the first)
-npm version patch --no-git-tag-version                                         # not for the first publish, which is 0.1.0
-npm pack --dry-run                                                             # the files: extension, TUI, first-run hint, web card, README
-npm publish
-```
-
-Commit the version bump on `main` with the change it publishes. Check it from a scratch agent dir, which leaves your own pi setup alone:
-
-```bash
-PI_CODING_AGENT_DIR=$(mktemp -d) pi install npm:@agegr/pi-ask-user
-```
+#### Internal

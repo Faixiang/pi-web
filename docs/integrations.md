@@ -33,10 +33,15 @@ extensions.
 ## Extension Session Liveness
 
 Server-side Pi extensions with detached work can prevent automatic idle
-session eviction through the versioned global registry:
+session eviction through the versioned global registry.
+
+> The registry key is this build's own (`pi-web-win98/…`), not the upstream
+> one (`@agegr/pi-web/…`). An extension that registers with the upstream key
+> would not be seen by this build, and the other way round: sharing a key
+> would have one build's providers answer for the other's.
 
 ```js
-const liveness = globalThis[Symbol.for("@agegr/pi-web/session-liveness/v1")];
+const liveness = globalThis[Symbol.for("pi-web-win98/session-liveness/v1")];
 const release = liveness?.version === 1
   ? liveness.register({
       name: "my-extension",

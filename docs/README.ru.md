@@ -19,22 +19,19 @@
 
 ## Быстрый старт
 
-Для работы Pi Web требуется Node.js 22.19.0 или новее. Проверьте версию командой `node --version`, затем выполните:
+> **Это сборка Pi Web в стиле Windows 98**, независимая от upstream (`agegr/pi-web`): своё имя пакета (`pi-web-win98`), своя версия, свои релизы. В npm она не публикуется.
+
+Для работы Pi Web требуется Node.js 22.19.0 или новее. Проверьте версию командой `node --version`.
+
+Скачайте релиз со [страницы релизов](https://github.com/Faixiang/pi-web/releases), распакуйте и выполните:
 
 ```bash
-npx @agegr/pi-web@latest
+node bin/pi-web.js
 ```
 
 Когда сервер будет готов, CLI попытается открыть браузер автоматически. Если этого не произошло, откройте [http://127.0.0.1:30141](http://127.0.0.1:30141). По умолчанию Pi Web прослушивает только `127.0.0.1`.
 
 Если Provider модели ещё не настроен, откройте панель **Models**, войдите в учётную запись или добавьте API Key.
-
-Чтобы установить команду `pi-web` глобально:
-
-```bash
-npm install -g @agegr/pi-web@latest
-pi-web
-```
 
 Команды:
 
@@ -43,10 +40,27 @@ pi-web version          # вывести установленную версию
 pi-web status           # список запущенных серверов
 pi-web stop [--port N]  # остановить запущенный сервер
 pi-web open [--port N]  # открыть запущенный сервер в браузере
-pi-web update [--check] # обновить глобальную установку npm
+pi-web update [--check] # проверить, есть ли новый релиз
 ```
 
-Для обновления выполните `pi-web stop`, затем `pi-web update` (или повторите ту же команду установки). Для удаления выполните `npm uninstall -g @agegr/pi-web`.
+Для обновления выполните `pi-web stop`, затем скачайте новый релиз и замените каталог. Для удаления удалите каталог.
+
+Сборка из исходников:
+
+```bash
+git clone https://github.com/Faixiang/pi-web.git
+cd pi-web
+npm ci
+npm run build          # turbopack; сборка на webpack требует больше памяти, чем есть на ноутбуке
+node bin/pi-web.js
+```
+
+Иконки собираются из архива иконок upstream, который не хранится в репозитории:
+
+```bash
+git clone https://github.com/trapd00r/win95-winxp_icons vendor/win95-winxp_icons
+npm run build:icons
+```
 
 ## Настройка
 
@@ -102,7 +116,7 @@ PI_WEB_PASSWORD='длинный-случайный-пароль' pi-web --hostna
 HTTP_PROXY=http://127.0.0.1:7890 \
 HTTPS_PROXY=http://127.0.0.1:7890 \
 NO_PROXY=localhost,127.0.0.1 \
-npx @agegr/pi-web@latest
+node bin/pi-web.js
 ```
 
 В Windows PowerShell:
@@ -111,7 +125,7 @@ npx @agegr/pi-web@latest
 $env:HTTP_PROXY = "http://127.0.0.1:7890"
 $env:HTTPS_PROXY = "http://127.0.0.1:7890"
 $env:NO_PROXY = "localhost,127.0.0.1"
-npx @agegr/pi-web@latest
+node bin/pi-web.js
 ```
 
 ## Примечания

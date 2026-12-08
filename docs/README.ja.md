@@ -19,22 +19,19 @@
 
 ## クイックスタート
 
-Pi Web には Node.js 22.19.0 以降が必要です。`node --version` でバージョンを確認してから、次を実行します：
+> **これは Windows 98 版の Pi Web** で、上流（`agegr/pi-web`）とは独立しています。独自のパッケージ名（`pi-web-win98`）、独自のバージョン、独自のリリースページを持ち、npm には公開しません。
+
+Pi Web には Node.js 22.19.0 以降が必要です。`node --version` でバージョンを確認してください。
+
+[リリースページ](https://github.com/Faixiang/pi-web/releases) からダウンロードして展開し、次を実行します：
 
 ```bash
-npx @agegr/pi-web@latest
+node bin/pi-web.js
 ```
 
 サーバーの準備が整うと、CLI はブラウザーを自動的に開こうとします。開かない場合は [http://127.0.0.1:30141](http://127.0.0.1:30141) にアクセスしてください。Pi Web はデフォルトで `127.0.0.1` のみをリッスンします。
 
 モデル Provider が未設定の場合は、**Models** パネルを開いてログインするか API Key を追加してください。
-
-`pi-web` コマンドをグローバルにインストールする場合：
-
-```bash
-npm install -g @agegr/pi-web@latest
-pi-web
-```
 
 コマンド：
 
@@ -43,10 +40,27 @@ pi-web version          # インストール済みのバージョンを表示
 pi-web status           # 実行中のサーバーを一覧表示
 pi-web stop [--port N]  # 実行中のサーバーを停止
 pi-web open [--port N]  # 実行中のサーバーをブラウザーで開く
-pi-web update [--check] # グローバル npm インストールを更新
+pi-web update [--check] # 新しいリリースを確認
 ```
 
-更新時は `pi-web stop` を実行してから `pi-web update` を実行します（同じインストールコマンドの再実行でも構いません）。アンインストールするには `npm uninstall -g @agegr/pi-web` を実行します。
+更新時は `pi-web stop` を実行してから、新しいリリースをダウンロードして置き換えます。アンインストールするにはそのディレクトリを削除します。
+
+ソースからビルドする場合：
+
+```bash
+git clone https://github.com/Faixiang/pi-web.git
+cd pi-web
+npm ci
+npm run build          # turbopack。webpack のビルドは必要なメモリが笔记本より多い
+node bin/pi-web.js
+```
+
+アイコンは上流のアイコンアーカイブから作ります。リポジトリには含みません：
+
+```bash
+git clone https://github.com/trapd00r/win95-winxp_icons vendor/win95-winxp_icons
+npm run build:icons
+```
 
 ## 設定
 
@@ -102,7 +116,7 @@ macOS または Linux：
 HTTP_PROXY=http://127.0.0.1:7890 \
 HTTPS_PROXY=http://127.0.0.1:7890 \
 NO_PROXY=localhost,127.0.0.1 \
-npx @agegr/pi-web@latest
+node bin/pi-web.js
 ```
 
 Windows PowerShell：
@@ -111,7 +125,7 @@ Windows PowerShell：
 $env:HTTP_PROXY = "http://127.0.0.1:7890"
 $env:HTTPS_PROXY = "http://127.0.0.1:7890"
 $env:NO_PROXY = "localhost,127.0.0.1"
-npx @agegr/pi-web@latest
+node bin/pi-web.js
 ```
 
 ## 注意事項

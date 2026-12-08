@@ -254,6 +254,21 @@ and the release link.
 **Use `1.0.0`, `1.0.1`, ….** Not `0.21.0-win98.1` (it impersonates the
 upstream's numbering) and not a prerelease tag.
 
+### The launcher
+
+`scripts/windows/build-launcher.ps1` builds `PiWeb98.exe` from
+`scripts/windows/PiWeb98.cs` with the .NET Framework compiler that ships
+with Windows, and `SetExeIcon.cs` writes the Win98 Explorer icon into it.
+
+The launcher **calls the guardian script** rather than starting the server
+itself, so the one-click path and the scheduled path cannot drift apart,
+and it checks the port first, so running it twice does not start a second
+server.
+
+**Do not put the launch logic in the executable.** The guardian script
+holds the password, the allowed hosts and the port; a second copy of that
+logic is a second thing to forget to update.
+
 ### What the release contains
 
 `.github/workflows/publish.yml` builds with turbopack and packs
@@ -301,6 +316,33 @@ $proc = Start-Process -FilePath $NODE `
 
 `cmd /c start` is worse: its quoting is easy to get wrong and the child
 dies with the shell.
+
+### The one-click launcher
+
+`P:\Github\Tool\scripts\PiWeb98.exe` (source `PiWeb98.cs`) is the desktop
+shortcut: it starts the build and opens the browser.
+
+It **calls the guardian script**, so the two paths cannot drift apart, and
+it checks the port first, so running it twice does not start a second
+server. It is built with the .NET Framework compiler that ships with
+Windows:
+
+```powershell
+& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe' -nologo `
+  -target:winexe -out:PiWeb98.exe `
+  -reference:System.Windows.Forms.dll -reference:System.Drawing.dll PiWeb98.cs
+```
+
+`-target:winexe` gives it no console window. `SetExeIcon.cs` writes an
+icon into it the same way, through `UpdateResource`.
+
+**Two gotchas**, both paid for:
+
+- `MessageBox` collides with the type name when `System.Windows.Forms` is
+  imported; write it out in full.
+- `FileVersionInfo`'s properties are read-only and it has no `Save`; the
+  file's version information cannot be written from .NET this way. The
+  icon is what matters, and that does work.
 
 ### Deploying
 
