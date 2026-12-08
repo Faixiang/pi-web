@@ -99,10 +99,12 @@ The mounted workspace is writable by the agent. Only mount directories you inten
 
 ## Released images
 
-Pushing a `v*` release tag makes the Release workflow (`.github/workflows/publish.yml`) publish `linux/amd64` and `linux/arm64` images to GHCR, next to the npm package: `ghcr.io/agegr/pi-web:<version>`, `:<major>.<minor>` and `:latest`. It uses the built-in `GITHUB_TOKEN`, so no registry secret is needed.
+Pushing a `v*` release tag makes the Release workflow (`.github/workflows/publish.yml`) publish `linux/amd64` and `linux/arm64` images to GHCR: `ghcr.io/Faixiang/pi-web:<version>`, `:<major>.<minor>` and `:latest`. It uses the built-in `GITHUB_TOKEN`, so no registry secret is needed.
+
+This build is not on npm, so the image is the only container artifact; the GitHub Release carries the built app itself.
 
 To run a released image instead of building one, replace the `build:` section in `compose.yaml` with:
 
 ```yaml
-    image: ghcr.io/agegr/pi-web:latest
+    image: ghcr.io/Faixiang/pi-web:latest
 ```

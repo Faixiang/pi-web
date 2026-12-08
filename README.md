@@ -1,6 +1,6 @@
 # Pi Web — Windows 98
 
-[中文文档](./docs/README.zh-CN.md) | [日本語](./docs/README.ja.md) | [Русский](./docs/README.ru.md)
+[中文文档](./docs/README.zh-CN.md)
 
 Local browser UI for the [pi coding agent](https://github.com/earendil-works/pi), in the Windows 98 skin. Pi Web uses the same local configuration and session files as pi, so you can browse and resume conversations, run agent turns, configure models and resources, and inspect project files from a browser.
 
@@ -126,7 +126,7 @@ With many chats, terminals or file previews active at once, plain HTTP limits th
 
 ### Docker
 
-Each release publishes an image to `ghcr.io/agegr/pi-web`. See [Running Pi Web in Docker](./docs/docker.md) for it, the Compose example and which volumes to keep.
+Each release publishes an image to `ghcr.io/Faixiang/pi-web`. See [Running Pi Web in Docker](./docs/docker.md) for it, the Compose example and which volumes to keep.
 
 ### HTTP Proxy
 

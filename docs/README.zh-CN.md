@@ -1,14 +1,21 @@
-# Pi Web
+# Pi Web — Windows 98
 
-[English](../README.md) | [日本語](./README.ja.md) | [Русский](./README.ru.md)
+[English](../README.md) | [简体中文](./README.zh-CN.md)
 
-[pi 编程智能体](https://github.com/earendil-works/pi)的本地浏览器界面。Pi Web 与 pi 共用本机配置和会话文件，可在浏览器中查找和继续对话、运行智能体、配置模型与资源，并查看项目文件。
+[pi 编程智能体](https://github.com/earendil-works/pi)的本地浏览器界面，Windows 98 风格。Pi Web 与 pi 共用本机配置和会话文件，可在浏览器中查找和继续对话、运行智能体、配置模型与资源，并查看项目文件。
 
-**[在线体验演示 →](https://agegr.github.io/pi-web/)**：真实的 Pi Web 界面直接在浏览器里运行，带有示例会话、文件和模型。无需安装；回复都是预设内容，不会调用任何模型。
+> **这是独立于上游的版本。** 它始于 [agegr/pi-web](https://github.com/agegr/pi-web)，此后独立维护：有自己的包名（`pi-web-win98`）、自己的版本线、自己的发布页。它不在 npm 上发布，也不会自动跟踪上游的发布。详见[与上游的关系](#与上游的关系)。
 
-中文微信群：请查看 [GitHub Discussions 帖子](https://github.com/agegr/pi-web/discussions/271)。
+## Windows 98 皮肤改了什么
 
-![Pi Web 展示包含结构化 Markdown、工具调用和项目导航的 pi 会话](https://raw.githubusercontent.com/agegr/pi-web/main/docs/screenshot2.png)
+- **配色就是 98 的**：桌面灰、标题栏深蓝、Tahoma 字体，全站直角，Windows 98 画每一个凸起/凹陷控件时用的四层斜面。
+- **图标就是 98 那些**：从 `public/icons/win98/` 取自 98 自己的图标集，16 像素。
+- **外观也是 98 的**：会话列表是 98 Explorer 的白色树状视图（带展开/收起的小方框），设置对话框是一个带渐变标题栏的窗口，菜单是灰色的浮层、选中时变成树的蓝，文件树是 98 的「大型图标」视图。
+- **运行中的动画**：进度指示是 98 的那排移动的蓝色方块。
+
+皮肤是默认主题。应用本身没有改动，另外十四个主题都还在。
+
+![Pi Web 的 Windows 98 界面](./screenshot-win98.png)
 
 ## 功能
 
@@ -107,7 +114,7 @@ PI_WEB_PASSWORD='足够长的随机密码' pi-web --hostname 0.0.0.0
 
 ### Docker
 
-每个版本都会向 `ghcr.io/agegr/pi-web` 发布镜像。镜像用法、Compose 示例以及需要保留哪些卷，见 [Running Pi Web in Docker](./docker.md)。
+每个版本都会向 `ghcr.io/Faixiang/pi-web` 发布镜像。镜像用法、Compose 示例以及需要保留哪些卷，见 [Running Pi Web in Docker](./docker.md)。
 
 ### HTTP 代理
 
@@ -168,6 +175,29 @@ npm run lint
 开始做新功能之前，请先阅读[参与贡献](./CONTRIBUTING.zh-CN.md)，了解哪些改动在范围内以及提交 PR 前的检查项。
 
 贡献者文档：[国际化](./i18n.md)和[发布流程](./release.md)。
+
+## 与上游的关系
+
+这个版本始于 [agegr/pi-web](https://github.com/agegr/pi-web)，它是上游项目，除了 Windows 98 皮肤以外的一切都来自那里。两者区别如下：
+
+| | 上游 | 本版本 |
+|---|---|---|
+| 包名 | `@agegr/pi-web` | `pi-web-win98`（不发布到 npm） |
+| 版本线 | `0.21.0` | `1.0.0` |
+| 默认主题 | 跟随系统 | Windows 98 |
+| 更新方式 | `npm install -g @agegr/pi-web@latest` | 从本仓库的发布页下载 |
+| 镜像 | npm 和 GHCR | GitHub Releases 和 GHCR |
+
+上游仓库保留为 `upstream` remote，所以上游的改动可以这样取回：
+
+```bash
+git fetch upstream
+git rebase upstream/main
+```
+
+Windows 98 皮肤刻意放在上游不会碰的文件里 —— `app/win98.css` 放着主题，`public/icons/win98/` 放着图标，`scripts/build-win98-icons.mjs` 负责构建 —— 所以 rebase 很少冲突。应用自身组件里的改动都很小且是追加式的：图标在同一个 `<svg>` 里多带一张图片，文件图标多带一个 CSS 变量。
+
+主题怎么组装、怎么扩展，见 [win98-architecture.md](./win98-architecture.md)。
 
 ## 仓库结构
 
