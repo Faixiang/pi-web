@@ -44,7 +44,7 @@ test("logs in with one password and reports the signed session", async () => {
   response = await POST(request("POST", { password: "correct horse battery staple" }));
   assert.equal(response.status, 200);
   const cookie = response.headers.get("set-cookie");
-  assert.match(cookie, /^pi_web_session=v1\./);
+  assert.match(cookie, /^pi_web_session_win98=v1\./);
   assert.match(cookie, /HttpOnly/i);
   assert.match(cookie, /SameSite=Lax/i);
   assert.match(cookie, /Path=\//i);
@@ -86,7 +86,7 @@ test("attempts sent together get one password check, not one each", async () => 
 test("logout clears the session cookie", async () => {
   const response = await DELETE(request("DELETE"));
   assert.equal(response.status, 200);
-  assert.match(response.headers.get("set-cookie"), /pi_web_session=;/);
+  assert.match(response.headers.get("set-cookie"), /pi_web_session_win98=;/);
   assert.match(response.headers.get("set-cookie"), /Max-Age=0/i);
 });
 

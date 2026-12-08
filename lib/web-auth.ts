@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const PI_WEB_AUTH_USERNAME = "pi";
-export const PI_WEB_SESSION_COOKIE = "pi_web_session";
+export const PI_WEB_SESSION_COOKIE = "pi_web_session_win98";
 export const PI_WEB_SESSION_MAX_AGE = 60 * 60 * 24 * 30;
 
 function hashSecret(value: string): Buffer {
