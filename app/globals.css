@@ -354,17 +354,6 @@ html.dark .catppuccin-file-icon {
   }
 }
 
-/* A theme that brings its own colored icons sets --file-icon-url, and the
-   mask above would flatten them to a single tone. The colored set wins, so
-   it drops the mask and draws the image itself. The theme opts in by
-   setting the variable on the root; the icon element only carries the
-   value, so the selector has to reach it from there. */
-html[data-theme="win98"] .catppuccin-file-icon {
-  background: center / contain no-repeat var(--file-icon-url);
-  mask: none;
-  -webkit-mask: none;
-}
-
 /* Theme toggle: circular wipe via View Transitions API.
    Disable the UA cross-fade; the actual clip-path animation is driven by
    Element.animate() in hooks/useTheme.ts after transition.ready resolves. */

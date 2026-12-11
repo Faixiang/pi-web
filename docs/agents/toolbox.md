@@ -28,6 +28,32 @@ expected string changes with it, in the same commit.
 
 ---
 
+## 2. The structure and the palette are two axes
+
+The build's body is Windows 98's; the colours are a separate choice.
+
+```
+[data-skin="win98"]     app/win98-structure.css   the construction
+[data-theme="win98"]     app/win98.css            one palette
+```
+
+`data-skin` is set on `<html>` and is never taken away, so the
+construction is the same under every palette. **Do not put a structural
+rule under a `[data-theme="…"]` selector** — that is what made the
+construction disappear when another palette was chosen, and it is also
+what hid the Win98 file icons under a different palette.
+
+The structure reads the app's own colour variables, so it needs no
+colour of its own. When a rule wants a colour, derive it:
+
+```css
+--skin-bevel-light: color-mix(in srgb, #ffffff 55%, var(--bg-panel));
+--skin-bevel-dark:  color-mix(in srgb, #000000 45%, var(--border));
+```
+
+A hard-coded `#404040` in the structure is a bug: it is the dark edge of
+a bevel, and on a dark palette it has to be the other way round.
+
 ## 2. Changing what an icon looks like
 
 ### The trap

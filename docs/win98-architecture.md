@@ -9,25 +9,54 @@ How the skin works, so it can be extended without guessing.
 
 ## 1. The shape of it
 
-Three layers, each one able to override the one below:
+Two axes, and they do not touch each other.
 
 ```
-1. The tokens          app/globals.css defines them; app/win98.css sets theirs
-   --bg, --accent, --border, --danger …
-        ↓
-2. The override layer   app/win98.css styles what the tokens cannot reach
-   bevels, square corners, the tree view, the window frame
-        ↓
-3. The pictures        public/icons/win98/ — the icons 98 itself shipped
+Structure (the body)                 Palette (the colours)
+────────────────────────────         ─────────────────────────────
+app/win98-structure.css              app/win98.css
+  · the four-layer bevel                · win98: the grey and the blue
+  · square corners, no radii            · light, dark, mist, lilac, sand, rose
+  · the tree view                       · pine, dusk, ember, slate
+  · the Explorer's icon grid            · contrast-light, contrast-dark
+  · the group box, the window           · zenburn
+  · the Win98 pictures
+        ↓                                     ↓
+  read by [data-skin="win98"]            read by [data-theme="…"]
 ```
 
-The first layer is upstream's mechanism: every colour in the app comes
-from a CSS variable. The second and third are this fork's.
+**The structure is the build's body, not a decoration on top of one.**
+`data-skin="win98"` is always on `<html>`, so whichever palette is
+chosen, the build looks like Windows 98: bevelled square controls, the
+tree as a tree view, the file tree as Explorer's large icons, the toolbar
+pictures. Changing the palette changes the colours and nothing else.
 
-**Nothing in `components/` or `hooks/` knows the theme exists.** The theme
-is selected by a `data-theme` attribute on `<html>`, and every rule is
-scoped to `html[data-theme="win98"]`. Switching back to another theme
-removes all of it.
+That is the difference between a theme and a skin. Before, the structure
+lived inside the `win98` palette's rules, so choosing "high contrast"
+took the whole construction with it and the app went back to its modern
+shape.
+
+**The structure reads the app's own colour variables** (`--bg`,
+`--accent`, `--border`), so it reads on any palette. The bevel's bright
+edge is a light mix of the surface and the white; its dark edge is the
+border colour. Nothing in the structure names a colour that only works on
+98's grey — except in the `color-mix` that derives one.
+
+### The files
+
+| File | Holds |
+| --- | --- |
+| `app/win98-structure.css` | The construction. Selected by `[data-skin="win98"]`, which is always on. |
+| `app/win98.css` | One palette: the grey and the blue. Selected by `[data-theme="win98"]`. |
+| `public/icons/win98/**` | The pictures 98 shipped. |
+
+`win98-structure.css` is imported after `globals.css`, so it can
+override the modern app's own construction. `app/globals.css` is
+**unchanged from the upstream** — the structure does not need a word in
+it.
+
+**Nothing in `components/` or `hooks/` knows either exists.** Both are
+read off attributes on `<html>`.
 
 ---
 

@@ -1,0 +1,912 @@
+/* The Windows 98 construction.
+ *
+ * This is the build's body, not a decoration on top of one: the bevels,
+ * the square corners, the tree view, the window frame, the Explorer's
+ * large-icon file tree, the toolbar pictures. It is selected by
+ * [data-skin="win98"] on the <html> element, which is always there, and it
+ * does not look at which palette is chosen — the palettes supply the
+ * colours and the construction supplies the shape.
+ *
+ * Two things make that work:
+ *
+ *   - The colours come from the app's own variables (--bg, --accent,
+ *     --border and the rest), so any palette can sit under this
+ *     construction.
+ *   - The bevel's edges are derived from --border rather than written
+ *     down, so a dark palette gets a light edge and a light one gets a
+ *     dark edge instead of the other way round.
+ *
+ * The file is imported after globals.css, so it can override the modern
+ * app's own construction.
+ */
+
+/* --- The colours the construction is drawn with.
+ *
+ * These are derived from the palette's own variables, so the same
+ * construction reads on a light palette and on a dark one: the bevel's
+ * bright edge is a light mix of the surface and the white, and its dark
+ * edge is the border colour. Nothing here names a colour that only works
+ * on 98's grey.
+ */
+
+:root {
+  /* The surface a raised control sits on, and the well a sunken one
+     sits in. A sunken field is a light one in a dark palette too: 98's
+     inputs were white on grey, and the same holds inverted. */
+  --skin-raised: var(--bg-panel);
+  --skin-sunken: color-mix(in srgb, var(--bg) 35%, #ffffff);
+
+  /* The bevel's two edges. The bright one is the light that falls on the
+     top and left; the dark one is the shadow under the bottom and right. */
+  --skin-bevel-light: color-mix(in srgb, #ffffff 55%, var(--bg-panel));
+  --skin-bevel-dark: color-mix(in srgb, #000000 45%, var(--border));
+
+  /* The inner pair, which is what makes 98's bevel two layers deep. */
+  --skin-bevel-inner-light: color-mix(in srgb, #ffffff 25%, var(--bg-panel));
+  --skin-bevel-inner-dark: color-mix(in srgb, #000000 20%, var(--border));
+
+  /* The hard edge, where the bevel meets the next surface. */
+  --skin-edge: color-mix(in srgb, #000000 55%, var(--border));
+
+  /* 98's title bar runs from the navy to a lighter blue. On a palette
+     without that blue the accent carries it. */
+  --skin-title-from: var(--accent);
+  --skin-title-to: color-mix(in srgb, #1084d0 70%, var(--accent));
+
+  /* The raised face of a control, a shade off the panel it sits on. */
+  --skin-face: color-mix(in srgb, #ffffff 12%, var(--bg-panel));
+}
+
+/* --- The chrome. Every rule is scoped to the skin, so the app's own
+   structure is what shows when the skin is off. --- */
+
+/* --- The chrome. Every rule is scoped to the theme, so switching back to
+   another one removes all of it. --- */
+
+/* Square corners everywhere. 98 had no rounded corners at all. */
+[data-skin="win98"] *,
+[data-skin="win98"] *::before,
+[data-skin="win98"] *::after {
+  border-radius: 0 !important;
+}
+
+/* The bevel, as four inset shadows. The outer pair is the hard edge
+   (white top-left, near-black bottom-right); the inner pair is the softer
+   one (silver-grey top-left, mid-grey bottom-right). Two layers of the
+   same light source, which is what gives 98's controls their chisel.
+
+   98's bevel belongs to a command button: a control with a label on it.
+   The modern layout also has flat, borderless chips in its toolbars, and
+   those keep their own look. A button whose only child is an SVG carries
+   no label, so it is left flat; one that holds text gets the bevel. */
+[data-skin="win98"] button:has(> svg:not(:only-child)),
+[data-skin="win98"] button:not(:has(svg)),
+[data-skin="win98"] input,
+[data-skin="win98"] textarea,
+[data-skin="win98"] select {
+  border: none;
+  border-radius: 0 !important;
+  background: var(--skin-raised);
+  color: var(--text);
+  box-shadow:
+    inset -1px -1px var(--skin-edge),
+    inset 1px 1px var(--skin-bevel-light),
+    inset -2px -2px var(--skin-bevel-dark),
+    inset 2px 2px var(--skin-bevel-inner-light);
+  box-sizing: border-box;
+}
+
+[data-skin="win98"] button {
+  padding: 4px 12px;
+  min-height: 23px;
+  font-family: var(--font-ui);
+}
+
+/* A button with a label on it takes 98's standard width; an icon button
+   does not, because 98's icon buttons were square and small. The rule
+   cannot be a blanket min-width, or every icon button in the toolbar
+   would be 75px wide. A button that holds only an SVG has no text, which
+   is what tells it apart from one that holds an icon and a label. */
+[data-skin="win98"] button {
+  min-width: 75px;
+}
+
+[data-skin="win98"] button:has(> svg:only-child) {
+  min-width: 0;
+  width: auto;
+  padding: 4px 6px;
+}
+
+/* Pressed: the light source moves to the bottom-right, so the four colours
+   swap places. */
+[data-skin="win98"] button:active:not(:disabled) {
+  box-shadow:
+    inset -1px -1px var(--skin-bevel-light),
+    inset 1px 1px var(--skin-bevel-dark),
+    inset -2px -2px var(--skin-bevel-inner-light),
+    inset 2px 2px var(--skin-edge);
+}
+
+/* A disabled label is engraved into the surface, not faded: mid-grey text
+   with a white highlight one pixel down and to the right, which catches the
+   upper-left edge of each letter. */
+[data-skin="win98"] button:disabled,
+[data-skin="win98"] input:disabled,
+[data-skin="win98"] textarea:disabled {
+  color: var(--text-dim);
+  text-shadow: 1px 1px 0 var(--skin-bevel-light);
+}
+
+/* The keyboard focus is a dotted rectangle drawn inside the control, so it
+   leaves the bevel alone. */
+[data-skin="win98"] button:focus-visible,
+[data-skin="win98"] input:focus-visible,
+[data-skin="win98"] textarea:focus-visible {
+  outline: 1px dotted var(--text);
+  outline-offset: -4px;
+}
+
+/* An input is a field, not a control: it starts in the pressed state and
+   stays there, which is what "sunken" means in 98. */
+[data-skin="win98"] input:not([type="checkbox"]):not([type="radio"]),
+[data-skin="win98"] textarea {
+  background: var(--skin-sunken);
+  color: var(--text);
+  box-shadow:
+    inset -1px -1px var(--skin-bevel-light),
+    inset 1px 1px var(--skin-bevel-dark),
+    inset -2px -2px var(--skin-bevel-inner-light),
+    inset 2px 2px var(--skin-edge);
+}
+
+/* The composer draws its own frame with an inline style (a rounded border
+   and a soft shadow), which a stylesheet cannot outrank by specificity
+   alone. An !important declaration does outrank an inline style, so the
+   theme replaces the frame outright: a sunken field. */
+[data-skin="win98"] .chat-composer-row {
+  border-radius: 0 !important;
+  border: none !important;
+  background: var(--skin-sunken) !important;
+  box-shadow:
+    inset -1px -1px var(--skin-bevel-light),
+    inset 1px 1px var(--skin-bevel-dark),
+    inset -2px -2px var(--skin-bevel-inner-light),
+    inset 2px 2px var(--skin-edge) !important;
+}
+
+[data-skin="win98"] .chat-composer-row textarea {
+  background: transparent !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+
+/* A checkbox and a radio button are 13px squares in 98. */
+[data-skin="win98"] input[type="checkbox"],
+[data-skin="win98"] input[type="radio"] {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  background: var(--skin-sunken);
+  border: none;
+  box-shadow:
+    inset -1px -1px var(--skin-bevel-light),
+    inset 1px 1px var(--skin-bevel-dark),
+    inset -2px -2px var(--skin-bevel-inner-light),
+    inset 2px 2px var(--skin-edge);
+}
+
+[data-skin="win98"] input[type="checkbox"]:checked {
+  background:
+    linear-gradient(45deg, transparent 45%, #000000 45%, #000000 55%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, #000000 45%, #000000 55%, transparent 55%),
+    var(--skin-bevel-light);
+}
+
+/* The scrollbar. The trough is 98's dither: a two-pixel checker of silver
+   and white, which is what a 16-colour screen had to show for a flat
+   surface. The thumb is raised with the same four-layer bevel. */
+[data-skin="win98"] ::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+[data-skin="win98"] ::-webkit-scrollbar-track {
+  background-color: var(--skin-sunken);
+  background-image:
+    linear-gradient(45deg, var(--skin-raised) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--skin-raised) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--skin-raised) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--skin-raised) 75%);
+  background-size: 2px 2px;
+  background-position: 0 0, 1px 1px, 1px 1px, 0 0;
+}
+
+[data-skin="win98"] ::-webkit-scrollbar-thumb {
+  background-color: var(--skin-sunken);
+  border: none;
+  border-radius: 0;
+  box-shadow:
+    inset -1px -1px var(--skin-edge),
+    inset 1px 1px var(--skin-bevel-light),
+    inset -2px -2px var(--skin-bevel-dark),
+    inset 2px 2px var(--skin-bevel-inner-light);
+}
+
+[data-skin="win98"] ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--skin-sunken);
+}
+
+[data-skin="win98"] ::-webkit-scrollbar-corner {
+  background: var(--skin-raised);
+}
+
+/* 98's system font. The app sets --font-ui on the document element as an
+   inline style, so the theme writes the font straight onto the elements
+   instead of through the variable, which an inline style would win over. */
+[data-skin="win98"] body,
+[data-skin="win98"] button,
+[data-skin="win98"] input,
+[data-skin="win98"] textarea,
+[data-skin="win98"] select {
+  font-family: Tahoma, "MS Sans Serif", Geneva, sans-serif;
+  font-size: 11px;
+}
+
+/* The chat's own surfaces: 98's white field against the grey window. */
+[data-skin="win98"] .markdown-body,
+[data-skin="win98"] .chat-content {
+  color: var(--text);
+}
+
+/* The user's own turn. 98 had no speech bubbles: a chat program's window
+   showed the text on the window's own ground, and a program that wanted
+   to set one turn apart gave it a sunken field. The theme gives the
+   user's turn a white well, which is the closest 98 came to a bubble. */
+[data-skin="win98"] .markdown-user-message {
+  background: var(--skin-sunken);
+  color: var(--text);
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  box-shadow:
+    inset -1px -1px var(--skin-bevel-light),
+    inset 1px 1px var(--skin-bevel-dark),
+    inset -2px -2px var(--skin-bevel-inner-light),
+    inset 2px 2px var(--skin-edge);
+}
+
+/* A code block in 98 was a sunken field. */
+[data-skin="win98"] .markdown-body pre,
+[data-skin="win98"] pre {
+  background: var(--skin-sunken);
+  color: var(--text);
+  border: none;
+  box-shadow:
+    inset -1px -1px var(--skin-bevel-light),
+    inset 1px 1px var(--skin-bevel-dark),
+    inset -2px -2px var(--skin-bevel-inner-light),
+    inset 2px 2px var(--skin-edge);
+}
+
+/* The theme swatch in Settings: the palette is grey, so the tile needs a
+   border to read as a tile at all. */
+[data-skin="win98"] .settings-theme-fill {
+  border: 1px solid var(--border);
+}
+
+/* The swatch grid. Fifteen columns fit a desktop's 428px, but a phone's
+   320px leaves each tile about 19px wide, and "Windows 98" does not fit
+   in that. The theme's own name is the one that needs the room, so the
+   grid drops to five columns when the window is narrow: the names are
+   wider, and the whole set still reads. */
+@media (max-width: 640px) {
+  [data-skin="win98"] .settings-theme-options {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* --- The icons. Windows 98 drew its toolbar icons as small colored
+   pictures, not as strokes of the parent's color, and the set under
+   public/icons/win98/ui/ holds the ones 98 shipped for these actions (plus
+   a few it never had, drawn to match).
+
+   The picture is painted over the svg, which keeps the svg's own markup
+   exactly as it was: only the class and a data attribute are added. The
+   theme hides the strokes and draws the picture instead. */
+
+/* The stroke drawing is the svg's own children, so it goes away by taking
+   the stroke with it; the picture inside the same svg is unaffected. */
+[data-skin="win98"] svg:has(.icon-win98) > path,
+[data-skin="win98"] svg:has(.icon-win98) > circle,
+[data-skin="win98"] svg:has(.icon-win98) > line,
+[data-skin="win98"] svg:has(.icon-win98) > rect,
+[data-skin="win98"] svg:has(.icon-win98) > polyline,
+[data-skin="win98"] svg:has(.icon-win98) > ellipse {
+  stroke: transparent;
+  fill: transparent;
+}
+
+.icon-win98 {
+  display: none;
+}
+
+[data-skin="win98"] .icon-win98 {
+  display: inline;
+}
+
+[data-skin="win98"] svg.win98-plus   { background-image: url("/icons/win98/ui/plus.png"); }
+[data-skin="win98"] svg.win98-more   { background-image: url("/icons/win98/ui/more.png"); }
+[data-skin="win98"] svg.win98-archive{ background-image: url("/icons/win98/ui/archive.png"); }
+[data-skin="win98"] svg.win98-restore{ background-image: url("/icons/win98/ui/restore.png"); }
+[data-skin="win98"] svg.win98-pin    { background-image: url("/icons/win98/ui/pin.png"); }
+[data-skin="win98"] svg.win98-pin-off{ background-image: url("/icons/win98/ui/pin-off.png"); }
+[data-skin="win98"] svg.win98-chevron{ background-image: url("/icons/win98/ui/chevron.png"); }
+[data-skin="win98"] svg.win98-fork   { background-image: url("/icons/win98/ui/fork.png"); }
+[data-skin="win98"] svg.win98-new-tab{ background-image: url("/icons/win98/ui/new-tab.png"); }
+[data-skin="win98"] svg.win98-trash  { background-image: url("/icons/win98/ui/trash.png"); }
+[data-skin="win98"] svg.win98-dot    { background-image: url("/icons/win98/ui/dot.png"); }
+[data-skin="win98"] svg.win98-check  { background-image: url("/icons/win98/ui/check.png"); }
+[data-skin="win98"] svg.win98-close  { background-image: url("/icons/win98/ui/close.png"); }
+[data-skin="win98"] svg.win98-file   { background-image: url("/icons/win98/ui/file.png"); }
+[data-skin="win98"] svg.win98-terminal{ background-image: url("/icons/win98/ui/terminal.png"); }
+[data-skin="win98"] svg.win98-clock  { background-image: url("/icons/win98/ui/clock.png"); }
+[data-skin="win98"] svg.win98-refresh{ background-image: url("/icons/win98/ui/refresh.png"); }
+[data-skin="win98"] svg.win98-changes{ background-image: url("/icons/win98/ui/changes.png"); }
+[data-skin="win98"] svg.win98-eye    { background-image: url("/icons/win98/ui/eye.png"); }
+[data-skin="win98"] svg.win98-message{ background-image: url("/icons/win98/ui/message.png"); }
+[data-skin="win98"] svg.win98-mention{ background-image: url("/icons/win98/ui/mention.png"); }
+
+/* The picture sits where the drawing was, and 98's icons are 16 pixels of
+   picture: scaling them up smoothly would blur them into nothing. */
+/* The picture sits where the drawing was, and 98's icons are 16 pixels of
+   picture: scaling them up smoothly would blur them into nothing. */
+[data-skin="win98"] svg:has(.icon-win98) {
+  image-rendering: pixelated;
+}
+
+/* --- The retro pass: the shapes 98 drew that the modern layout has no
+   place for. Everything below is optional depth, not correctness. --- */
+
+/* The application's own icon at the left of a title bar. 98 put a 16x16
+   icon there, the way a window carries the icon of the program it belongs
+   to. The settings dialog is the one place with a real title bar, so the
+   icon goes there. */
+[data-skin="win98"] .settings-dialog-header {
+  padding-left: 26px;
+}
+
+[data-skin="win98"] .settings-dialog-header::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  background: center / contain no-repeat url("/icons/win98/_file.png");
+}
+
+/* A window frame. 98's windows sat on the desktop as raised slabs with a
+   thick bevelled edge, and the title bar sat inside that frame. The
+   dialog's own surface draws a hairline border and a soft shadow; the
+   theme replaces both with the frame. */
+[data-skin="win98"] .settings-dialog-surface {
+  border: 2px solid;
+  border-color: var(--skin-bevel-light) var(--skin-bevel-dark) var(--skin-bevel-dark) var(--skin-bevel-light);
+  background: var(--skin-raised);
+  box-shadow:
+    inset -1px -1px var(--skin-edge),
+    inset 1px 1px var(--skin-bevel-light),
+    inset -2px -2px var(--skin-bevel-dark),
+    inset 2px 2px var(--skin-bevel-inner-light),
+    4px 4px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* The title bar: the horizontal gradient from navy to Windows blue that 98
+   introduced, white bold text on it, and the frame's shadow under it.
+
+   A 98 window's title bar spans the whole frame and stands on its own line.
+   The dialog here puts the title and the section tabs in one row, so the
+   theme wraps them: the title keeps the gradient across the full width and
+   the tabs drop to the row below, the way a 98 dialog's toolbar sits under
+   its caption. */
+[data-skin="win98"] .settings-dialog-header {
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 44px 0 6px;
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  border-bottom: 2px solid;
+  border-bottom-color: var(--skin-edge) var(--skin-bevel-inner-light);
+}
+
+/* The tabs take the second row: a toolbar of raised buttons on the
+   window's own grey, not on the title bar's gradient. */
+[data-skin="win98"] .settings-section-tabs {
+  flex: 1 0 100%;
+  order: 2;
+  height: 30px;
+  margin-left: 0;
+  gap: 1px;
+  padding: 3px 0 0;
+  background: var(--skin-raised);
+}
+
+/* The caption keeps its place at the left of the bar, before the tabs and
+   before the close button. */
+[data-skin="win98"] .settings-dialog-title {
+  order: 0;
+  flex: 1 1 auto;
+  color: var(--accent-contrast);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+[data-skin="win98"] .settings-dialog-close {
+  order: 1;
+}
+
+/* The close button in a title bar: a small square with an X, drawn by the
+   theme so it reads as 98's rather than the app's rounded one. */
+[data-skin="win98"] .settings-dialog-close {
+  min-width: 0;
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  background: var(--skin-raised);
+  border: 2px solid;
+  border-color: var(--skin-bevel-light) var(--skin-bevel-dark) var(--skin-bevel-dark) var(--skin-bevel-light);
+  box-shadow: none;
+  position: relative;
+}
+
+[data-skin="win98"] .settings-dialog-close svg {
+  visibility: hidden;
+}
+
+[data-skin="win98"] .settings-dialog-close::before,
+[data-skin="win98"] .settings-dialog-close::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  right: 2px;
+  height: 2px;
+  background: var(--text);
+}
+
+[data-skin="win98"] .settings-dialog-close::before {
+  transform: rotate(45deg);
+}
+
+[data-skin="win98"] .settings-dialog-close::after {
+  transform: rotate(-45deg);
+}
+
+/* A group box. 98 framed a set of controls with a hairline that had a gap
+   in its top edge, the set's name sitting in that gap as a legend. The
+   settings page's sections are a heading over a block of controls, which
+   is the same shape, so the theme draws the frame around them and the
+   heading breaks the top edge. */
+[data-skin="win98"] .settings-general-section {
+  position: relative;
+  margin-top: 22px;
+  padding: 14px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: 0 !important;
+  background: var(--skin-raised);
+}
+
+[data-skin="win98"] .settings-general-section:first-of-type {
+  margin-top: 10px;
+}
+
+/* The legend: the heading's own background covers the hairline behind it,
+   the way 98's legend sat on its frame's edge. */
+[data-skin="win98"] .settings-general-heading {
+  position: absolute;
+  top: -7px;
+  left: 8px;
+  margin: 0;
+  padding: 0 4px;
+  background: var(--skin-raised);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+[data-skin="win98"] .settings-general-description {
+  color: var(--text-muted);
+}
+
+/* The section tabs: 98's raised tabs, the selected one pressed in. The
+   modern tab draws a coloured underline under the selected one; 98's tab
+   showed the choice by its face instead, so the underline goes. */
+[data-skin="win98"] .settings-section-tab {
+  border-radius: 0 !important;
+  border: 2px solid;
+  border-color: var(--skin-bevel-light) var(--skin-bevel-dark) var(--skin-bevel-dark) var(--skin-bevel-light);
+  border-bottom: none;
+  background: var(--skin-raised);
+  color: var(--text);
+  box-shadow: none;
+}
+
+[data-skin="win98"] .settings-section-tab::after {
+  display: none;
+}
+
+[data-skin="win98"] .settings-section-tab[aria-current="page"] {
+  background: var(--skin-sunken);
+  font-weight: 700;
+  border-color: var(--skin-bevel-dark) var(--skin-bevel-light) var(--skin-bevel-light) var(--skin-bevel-dark);
+  box-shadow:
+    inset -1px -1px var(--skin-edge),
+    inset 1px 1px var(--skin-bevel-light);
+}
+
+/* The sidebar's footer row: the models, skills and settings buttons. 98
+   gave its taskbar buttons a raised face, so these take one. The row is
+   the sidebar's last child, after the tree, and holds nothing else. */
+[data-skin="win98"] .sidebar-container > div:last-child > button {
+  height: 26px;
+  border: 2px solid;
+  border-color: var(--skin-bevel-light) var(--skin-bevel-dark) var(--skin-bevel-dark) var(--skin-bevel-light);
+  border-radius: 0 !important;
+  background: var(--skin-raised);
+  color: var(--text) !important;
+  box-shadow: none;
+  font-size: 11px;
+}
+
+[data-skin="win98"] .sidebar-container > div:last-child > button:hover:not(:disabled) {
+  background: #b8b8b8;
+  color: var(--text) !important;
+}
+
+/* The buttons sit in a row the way 98's taskbar did, each one a raised
+   slab on a groove. */
+[data-skin="win98"] .sidebar-container > div:last-child {
+  background: #a0a0a0;
+  padding: 4px 6px !important;
+  border-top: 2px solid;
+  border-top-color: var(--skin-bevel-dark) var(--skin-bevel-light);
+  gap: 3px !important;
+}
+
+/* --- The file tree as Explorer showed it. 98's Explorer had two views: a
+   list of names, and a grid of icons with the name under each one. The
+   grid is the one people remember, and it is the one that needs the
+   little icons to be big enough to look at. The tree has no virtual
+   scrolling of its own, so laying the rows out as a grid costs the
+   structure nothing. --- */
+
+[data-skin="win98"] .file-tree {
+  display: block !important;
+  min-width: 0;
+}
+
+/* The rows sit in a wrapper inside the tree, so the grid is that wrapper's
+   job. */
+[data-skin="win98"] .file-tree > div {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  align-content: start;
+  gap: 2px;
+  padding: 4px 2px 0;
+  min-width: 0;
+}
+
+/* A row becomes an icon over its name: the row turns to a column, the
+   icon grows, and the name wraps under it the way a desktop icon's label
+   did. */
+[data-skin="win98"] .file-tree-row {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 3px !important;
+  height: auto !important;
+  min-height: 58px;
+  min-width: 0;
+  padding: 5px 2px 3px !important;
+  border-radius: 0 !important;
+  text-align: center;
+}
+
+/* The folder's chevron sits beside its icon in a tree, but in a grid it
+   would be in the way; the icon itself carries the meaning. */
+[data-skin="win98"] .file-tree-row > svg {
+  display: none;
+}
+
+/* The icon: 98's large icon, drawn from the Win98 set the theme already
+   ships. The component sizes the icon inline, so the size is overridden
+   here. */
+[data-skin="win98"] .file-tree-row .catppuccin-file-icon {
+  width: 32px !important;
+  height: 32px !important;
+  flex-shrink: 0;
+}
+
+/* The name wraps under the icon, in 98's label grey. The row's own width
+   is what bounds it, so the label cannot widen its column. */
+[data-skin="win98"] .file-tree-row > span[title] {
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 11px !important;
+  color: var(--text) !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.2;
+}
+
+/* The folder's chevron sits beside its icon in a tree, but in a grid it
+   would be in the way; the icon itself carries the meaning. The row's
+   own width bounds everything in it, so no child can widen a column. */
+[data-skin="win98"] .file-tree-row > * {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* The meta (the size and the time) has no room in a grid; the name's own
+   title attribute carries the full path. */
+[data-skin="win98"] .file-tree-meta {
+  display: none;
+}
+
+/* A selected icon in 98 was the name in the tree's blue, not a filled
+   box behind the whole tile. */
+[data-skin="win98"] .file-tree-row.is-selected,
+[data-skin="win98"] .file-tree-row.is-menu-open {
+  background: transparent !important;
+}
+
+/* The sidebar's right edge is a sunken seam rather than a hairline. The
+   sidebar's own inline style sets a 1px border, so the theme overrides it. */
+[data-skin="win98"] .sidebar-container,
+[data-skin="win98"] #session-sidebar {
+  border-right: 2px solid !important;
+  border-right-color: var(--skin-bevel-dark) var(--skin-bevel-light) !important;
+}
+
+/* The session tree becomes a 98 tree view: a white field with a sunken
+   frame, the rows inside it, and the selected row in the tree's blue.
+   98's Explorer put the tree in its own pane, white against the window
+   grey, and that read is worth keeping. */
+[data-skin="win98"] .session-tree-scroll {
+  background: var(--skin-sunken);
+  border: 2px solid;
+  border-color: var(--skin-bevel-dark) var(--skin-bevel-light) var(--skin-bevel-light) var(--skin-bevel-dark);
+  margin: 2px 4px 0;
+}
+
+[data-skin="win98"] .session-tree-inner {
+  background: var(--skin-sunken);
+}
+
+/* The rows sit on white, so the tree's own text colours take over from the
+   window's grey. */
+[data-skin="win98"] .session-tree-row {
+  color: var(--text);
+}
+
+[data-skin="win98"] .session-tree-title {
+  color: var(--text);
+}
+
+[data-skin="win98"] .session-tree-meta {
+  color: var(--text-muted);
+}
+
+/* The files panel's header, and the settings dialog's own title bar, get the
+   navy of 98's active title bar with white text. */
+[data-skin="win98"] .settings-dialog-header,
+[data-skin="win98"] .settings-modal-header {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* The project picker: 98's Start button was a raised slab with a label on
+   it, and the picker is that button here. */
+[data-skin="win98"] .project-picker-button {
+  height: 24px;
+  padding: 0 8px;
+  border: 2px solid;
+  border-color: var(--skin-bevel-light) var(--skin-bevel-dark) var(--skin-bevel-dark) var(--skin-bevel-light);
+  border-radius: 0 !important;
+  background: var(--skin-raised);
+  color: var(--text);
+  box-shadow: none;
+}
+
+[data-skin="win98"] .project-picker-button:hover {
+  background: #b8b8b8;
+}
+
+[data-skin="win98"] .project-picker-button[aria-expanded="true"] {
+  border-color: var(--skin-bevel-dark) var(--skin-bevel-light) var(--skin-bevel-light) var(--skin-bevel-dark);
+  box-shadow:
+    inset -1px -1px var(--skin-edge),
+    inset 1px 1px var(--skin-bevel-light);
+}
+
+/* The dropdown itself: a raised panel on the window grey, the way 98's
+   menus sat over the desktop. */
+[data-skin="win98"] .sidebar-menu {
+  border: 2px solid;
+  border-color: var(--skin-bevel-light) var(--skin-bevel-dark) var(--skin-bevel-dark) var(--skin-bevel-light);
+  border-radius: 0 !important;
+  background: var(--skin-raised);
+  box-shadow:
+    inset -1px -1px var(--skin-edge),
+    inset 1px 1px var(--skin-bevel-light),
+    2px 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+[data-skin="win98"] .sidebar-menu-header {
+  background: var(--skin-raised);
+  color: var(--text);
+  font-weight: 700;
+  border-bottom: 1px solid var(--border);
+}
+
+/* A menu row in 98 was a line of text on the menu's grey, and the
+   highlighted row was the tree's blue. */
+[data-skin="win98"] .sidebar-menu-item {
+  color: var(--text);
+  border-radius: 0 !important;
+}
+
+[data-skin="win98"] .sidebar-menu-item:hover,
+[data-skin="win98"] .sidebar-menu-item:focus-visible {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* The chat's top bar gets the same sunken bottom edge. */
+[data-skin="win98"] .chat-top-bar,
+[data-skin="win98"] [class*="top-bar"] {
+  border-bottom: 2px solid;
+  border-bottom-color: var(--skin-bevel-dark) var(--skin-bevel-light);
+}
+
+/* A project header in 98 was a bold label on the tree's white field, not a
+   framed box: the tree draws each project as an absolutely positioned row,
+   so there is no container to frame. The header sits on the grey above the
+   tree's white field, which is what separates one project's sessions from
+   the next. */
+[data-skin="win98"] .session-tree-group-toggle {
+  background: var(--skin-raised);
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* The legend sits on the frame's edge: the name's own background covers the
+   hairline behind it. */
+[data-skin="win98"] .session-tree-group-name {
+  background: var(--skin-raised);
+  color: var(--text);
+  font-weight: 700;
+  padding: 0 3px;
+}
+
+/* The group header is a header, not a row: 98 set it apart from the rows
+   under it with a line, the way a section heading sat above a ruled list. */
+[data-skin="win98"] .session-tree-group {
+  border-bottom: 1px solid var(--border);
+  margin: 2px 0 0;
+  padding-bottom: 1px;
+}
+
+/* The expand marker becomes a 98 box: a small square with a cross in it
+   when the group is closed and a minus when it is open. The chevron is an
+   SVG element, and an SVG generates no pseudo-elements, so the box is
+   drawn with background images on the SVG itself: the hidden path is
+   covered by the box, and the mark is painted on top of it. */
+[data-skin="win98"] .session-tree-chevron {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  color: transparent;
+  transform: none;
+  background: var(--skin-sunken);
+  border: 1px solid var(--border);
+  box-sizing: border-box;
+}
+
+[data-skin="win98"] .session-tree-chevron path {
+  visibility: hidden;
+}
+
+/* The mark: a horizontal bar, plus a vertical one when the group is
+   closed. Two gradients over the white box. */
+[data-skin="win98"] .session-tree-chevron {
+  background-image:
+    linear-gradient(#000000, #000000),
+    linear-gradient(#000000, #000000);
+  background-size: 7px 2px, 2px 7px;
+  background-position: 50% 50%, 50% 50%;
+  background-repeat: no-repeat;
+}
+
+[data-skin="win98"] .session-tree-chevron.is-open {
+  background-image: linear-gradient(#000000, #000000);
+  background-size: 7px 2px;
+}
+
+/* A link in 98 was blue and underlined. The theme's accent is already a
+   readable blue; the underline is what 98 did. */
+[data-skin="win98"] .markdown-body a {
+  color: #0000d0;
+  text-decoration: underline;
+}
+
+/* The status row under the composer. 98 ended a window with a status bar:
+   a strip of sunken wells, each holding one fact, separated by a groove.
+   The app's status row is a line of items on the window's grey, so the
+   theme gives each one its own well. */
+[data-skin="win98"] .extension-status-row {
+  background: var(--skin-raised);
+  border-top: 2px solid;
+  border-top-color: var(--skin-bevel-dark) var(--skin-bevel-light);
+  padding: 2px 4px;
+  gap: 2px;
+}
+
+[data-skin="win98"] .extension-status-line,
+[data-skin="win98"] .extension-widget-triggers {
+  border-radius: 0 !important;
+}
+
+[data-skin="win98"] .extension-status-line {
+  padding: 1px 6px;
+  background: var(--skin-raised);
+  border: 1px solid;
+  border-color: var(--border) var(--skin-bevel-light) var(--skin-bevel-light) var(--border);
+}
+
+/* The running-agent spinner. 98's waiting indicator was a row of blue
+   blocks marching across the bar, not a turning arc: the app's spinner is
+   an SVG, so the theme hides its stroke and paints the blocks over it.
+   Three blocks travel right, one step at a time, so the row reads as a
+   trail behind the leading one. */
+[data-skin="win98"] .sidebar-spin {
+  overflow: visible;
+  background-image:
+    linear-gradient(90deg, #000080 0 2px, transparent 2px 4px),
+    linear-gradient(90deg, #000080 0 2px, transparent 2px 4px),
+    linear-gradient(90deg, #000080 0 2px, transparent 2px 4px);
+  background-repeat: no-repeat;
+  background-size: 2px 6px, 2px 6px, 2px 6px;
+  background-position: 0 50%, 4px 50%, 8px 50%;
+  animation: win98-marquee 0.6s steps(3, end) infinite;
+}
+
+[data-skin="win98"] .sidebar-spin path {
+  visibility: hidden;
+}
+
+/* The blocks travel one step at a time, the way 98's indicator snapped
+   rather than glided. */
+@keyframes win98-marquee {
+  from { background-position: 0 50%, 4px 50%, 8px 50%; }
+  to { background-position: 4px 50%, 8px 50%, 12px 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="win98"] .sidebar-spin {
+    animation: none;
+  }
+}
+/* The file icons. The app draws its file icons from the Catppuccin set,
+   masked into a single tone; the Win98 set is a picture of its own, so the
+   mask comes off and the picture is drawn instead. The element carries the
+   picture's address in --file-icon-url, which the app sets for every icon.
+ */
+[data-skin="win98"] .catppuccin-file-icon {
+  background: center / contain no-repeat var(--file-icon-url);
+  mask: none;
+  -webkit-mask: none;
+}
+

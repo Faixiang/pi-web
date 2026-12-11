@@ -4,7 +4,10 @@ import { PwaRegistration } from "@/components/PwaRegistration";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "katex/dist/katex.min.css";
 import "./globals.css";
+// The palette, then the construction: the structure has to come after the
+// app's own stylesheet so it can override them.
 import "./win98.css";
+import "./win98-structure.css";
 import "./settings.css";
 import "./sidebar.css";
 import "./sidebar-menu.css";

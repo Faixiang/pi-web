@@ -58,6 +58,10 @@ function applyDomTheme(theme: ResolvedTheme): void {
   // after (a single frame's callback runs before that frame's styles).
   root.classList.add("theme-switching");
   root.dataset.theme = theme;
+  // The construction is not a theme: this build's body is Windows 98's
+  // whichever palette is chosen, so the skin is set here rather than read
+  // from the theme.
+  root.dataset.skin = "win98";
   root.classList.toggle("dark", isDarkTheme(theme));
   requestAnimationFrame(() => {
     requestAnimationFrame(() => root.classList.remove("theme-switching"));
