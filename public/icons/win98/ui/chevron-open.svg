@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- The open state: the same box, with a bar instead of a cross. -->
+  <rect x="2" y="3" width="11" height="9" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+  <rect x="5" y="7" width="5" height="1" fill="#000000"/>
+</svg>

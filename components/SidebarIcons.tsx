@@ -49,12 +49,16 @@ function SidebarIcon({ size = 13, className, label, strokeWidth = 2, win98, chil
       {win98 && (
         <image
           className="icon-win98"
-          href={`${WIN98_ICON_ROOT}/${win98}.png`}
-          x="0"
-          y="0"
-          width="24"
-          height="24"
+          /* The picture is Windows 98's own 16 pixel icon, but this svg's
+             grid is 24 units wide, so it is drawn at 16 units and placed in
+             the middle: scaled to 24 it would blur, and stretched to the
+             full width it would sit wrong in its button. */
+          x="4"
+          y="4"
+          width="16"
+          height="16"
           preserveAspectRatio="xMidYMid meet"
+          href={`${WIN98_ICON_ROOT}/${win98}.png`}
         />
       )}
     </svg>
@@ -125,10 +129,27 @@ export function ChevronIcon({ strokeWidth, ...props }: SidebarIconProps & { stro
   // The tree's chevron is the one marker the Win98 theme draws itself: a
   // small box with a cross in it, the way Explorer's tree opened and closed
   // a branch. It keeps the class on the svg, so the theme's rules find it.
+  //
+  // Both states are pictures, and the stylesheet shows the one the state
+  // calls for: a box with a cross in it when the branch is closed, the
+  // same box with a bar when it is open.
   return (
-    <SidebarIcon {...props} strokeWidth={strokeWidth} win98="chevron">
+    <svg
+      width={props.size ?? 13}
+      height={props.size ?? 13}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth ?? 2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={props.className}
+      aria-hidden="true"
+    >
       <path d="m9 6 6 6-6 6" />
-    </SidebarIcon>
+      <image className="icon-win98" data-state="closed" x="4" y="4" width="16" height="16" preserveAspectRatio="xMidYMid meet" href={`${WIN98_ICON_ROOT}/chevron.png`} />
+      <image className="icon-win98" data-state="open" x="4" y="4" width="16" height="16" preserveAspectRatio="xMidYMid meet" href={`${WIN98_ICON_ROOT}/chevron-open.png`} />
+    </svg>
   );
 }
 

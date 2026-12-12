@@ -55,6 +55,15 @@
 
   /* The raised face of a control, a shade off the panel it sits on. */
   --skin-face: color-mix(in srgb, #ffffff 12%, var(--bg-panel));
+
+  /* The notice a model error is shown in. The banner's text takes the
+     theme's --danger or --warning; its frame and its ground are mixed from
+     the same token, so a palette that darkens the colour darkens the
+     banner with it. */
+  --notice-error-frame: color-mix(in srgb, var(--danger) 45%, transparent);
+  --notice-error-bg: color-mix(in srgb, var(--danger) 9%, transparent);
+  --notice-warning-frame: color-mix(in srgb, var(--warning) 45%, transparent);
+  --notice-warning-bg: color-mix(in srgb, var(--warning) 9%, transparent);
 }
 
 /* --- The chrome. Every rule is scoped to the skin, so the app's own
@@ -97,7 +106,7 @@
 }
 
 [data-skin="win98"] button {
-  padding: 4px 12px;
+  padding: 2px 8px;
   min-height: 23px;
   font-family: var(--font-ui);
 }
@@ -777,7 +786,9 @@
    tree's white field, which is what separates one project's sessions from
    the next. */
 [data-skin="win98"] .session-tree-group-toggle {
-  background: var(--skin-raised);
+  /* The group's own frame is drawn around the header, so the header keeps
+     the window's ground and the name alone carries the legend. */
+  background: transparent;
   color: var(--text);
   font-weight: 700;
 }
@@ -791,12 +802,29 @@
   padding: 0 3px;
 }
 
-/* The group header is a header, not a row: 98 set it apart from the rows
-   under it with a line, the way a section heading sat above a ruled list. */
+/* A project is a group box. Windows 98 framed a set of controls with a
+   hairline that had a gap in its top edge, and the group's name sat in
+   that gap as a legend.
+ *
+ * The tree's rows are absolutely positioned, so a border on the header row
+   would draw a box around the header alone. The frame is an outline
+   instead: it is drawn outside the box, so it encloses the rows beneath
+   it, and the name's own background covers the top edge where the legend
+   goes. */
 [data-skin="win98"] .session-tree-group {
-  border-bottom: 1px solid var(--border);
-  margin: 2px 0 0;
-  padding-bottom: 1px;
+  outline: 1px solid var(--border);
+  outline-offset: 1px;
+  margin: 3px 2px 4px;
+  padding-left: 2px;
+}
+
+/* The legend: the name's own ground covers the frame's top edge. */
+[data-skin="win98"] .session-tree-group-name {
+  background: var(--bg-panel);
+  color: var(--text);
+  font-weight: 700;
+  padding: 0 3px;
+  margin-left: -3px;
 }
 
 /* The expand marker becomes a 98 box: a small square with a cross in it
@@ -804,35 +832,39 @@
    SVG element, and an SVG generates no pseudo-elements, so the box is
    drawn with background images on the SVG itself: the hidden path is
    covered by the box, and the mark is painted on top of it. */
+/* The tree's marker. It is the box with a cross in it that Windows 98's
+   Explorer drew to open and close a branch, and it comes from the same
+   icon set as the rest of the toolbar, so it is a picture rather than
+   something drawn here. */
 [data-skin="win98"] .session-tree-chevron {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   flex: none;
   color: transparent;
   transform: none;
-  background: var(--skin-sunken);
-  border: 1px solid var(--border);
-  box-sizing: border-box;
 }
 
 [data-skin="win98"] .session-tree-chevron path {
   visibility: hidden;
 }
 
-/* The mark: a horizontal bar, plus a vertical one when the group is
-   closed. Two gradients over the white box. */
-[data-skin="win98"] .session-tree-chevron {
-  background-image:
-    linear-gradient(#000000, #000000),
-    linear-gradient(#000000, #000000);
-  background-size: 7px 2px, 2px 7px;
-  background-position: 50% 50%, 50% 50%;
-  background-repeat: no-repeat;
+/* Closed and open are two pictures: a box with a cross in it, and the same
+   box with a bar. The element carries both, and the stylesheet shows the
+   one the state calls for. */
+[data-skin="win98"] .session-tree-chevron image.icon-win98 {
+  display: none;
 }
 
-[data-skin="win98"] .session-tree-chevron.is-open {
-  background-image: linear-gradient(#000000, #000000);
-  background-size: 7px 2px;
+[data-skin="win98"] .session-tree-chevron image.icon-win98[data-state="closed"] {
+  display: inline;
+}
+
+[data-skin="win98"] .session-tree-chevron.is-open image.icon-win98[data-state="closed"] {
+  display: none;
+}
+
+[data-skin="win98"] .session-tree-chevron.is-open image.icon-win98[data-state="open"] {
+  display: inline;
 }
 
 /* A link in 98 was blue and underlined. The theme's accent is already a
@@ -899,6 +931,137 @@
     animation: none;
   }
 }
+/* --- The type and the measure.
+ *
+ * Windows 98's interface was set in MS Sans Serif at 8 points — 11
+ * pixels on a 96dpi screen — with a 13 pixel line and a tight measure.
+ * The app's own defaults are a modern 14 point and a 1.6 line, which on
+ * their own look like a document rather than a control panel.
+ *
+ * These are the app's own variables, so the change is in the
+ * construction and not in the markup.
+ */
+
+[data-skin="win98"] {
+  /* The chat's text, at 98's size and measure. */
+  --chat-content-font-size: 11px;
+  --chat-content-max-width: 640px;
+
+  /* The rows of the tree and the file list. 98's tree rows were 18
+     pixels tall, with 16-pixel buttons. */
+  --row-height: 18px;
+  --row-button: 16px;
+  --row-height-compact: 16px;
+  --row-button-compact: 14px;
+
+  /* The base line: 13 pixels, the way 98 set its own text. */
+  --skin-line-height: 13px;
+}
+
+[data-skin="win98"] .markdown-body,
+[data-skin="win98"] .chat-content {
+  line-height: var(--skin-line-height);
+}
+
+[data-skin="win98"] .markdown-body p {
+  margin-bottom: 4px;
+}
+
+[data-skin="win98"] .markdown-body pre,
+[data-skin="win98"] .markdown-body code {
+  font-size: 11px;
+  line-height: 13px;
+}
+
+/* The model error's banner. The app draws it with an inline style — a
+   rounded, translucent frame — so the shape has to be overridden rather
+   than given: 98's window had no rounded corners, and its warnings were
+   a flat panel with a hard edge. */
+[data-skin="win98"] [role="alert"] {
+  border-radius: 0 !important;
+  border-width: 2px !important;
+  border-style: solid !important;
+  border-color: var(--skin-bevel-dark) var(--skin-bevel-light) var(--skin-bevel-light) var(--skin-bevel-dark) !important;
+  background: var(--notice-error-bg) !important;
+  box-shadow: inset 1px 1px 0 var(--skin-bevel-dark), inset -1px -1px 0 var(--skin-bevel-light);
+  padding: 4px 6px !important;
+  line-height: 13px !important;
+}
+
+/* --- The elements the browser draws itself.
+ *
+ * A drop-down, a disclosure and a scrollbar are drawn by the browser, and
+ * a browser draws them in the platform's style — which on Windows 11 is a
+ * flat rounded thing, not 98's sunken box. These are the ones the browser
+ * will not give up without being told, so they are told.
+ *
+ * The drop-down's own list cannot be styled from here — it is the
+ * operating system's — but the button that opens it can, and that is what
+ * the eye sees most of the time.
+ */
+
+[data-skin="win98"] select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--skin-raised);
+  background-image:
+    linear-gradient(45deg, transparent 45%, var(--text) 45%, var(--text) 55%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, var(--text) 45%, var(--text) 55%, transparent 55%);
+  background-position: calc(100% - 9px) 55%, calc(100% - 5px) 55%;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+  border: 2px solid;
+  border-color: var(--skin-bevel-dark) var(--skin-bevel-light) var(--skin-bevel-light) var(--skin-bevel-dark);
+  border-radius: 0;
+  color: var(--text);
+  padding: 2px 18px 2px 4px;
+  min-height: 21px;
+  font-family: inherit;
+  font-size: 11px;
+  box-shadow: none;
+}
+
+[data-skin="win98"] select:focus-visible {
+  outline: 1px dotted var(--text);
+  outline-offset: -4px;
+}
+
+[data-skin="win98"] select:disabled {
+  color: var(--text-dim);
+}
+
+/* A disclosure: 98 drew one as a button with a triangle on it, and the
+   triangle turned when it opened. */
+[data-skin="win98"] details > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+}
+
+[data-skin="win98"] details > summary::-webkit-details-marker {
+  display: none;
+}
+
+[data-skin="win98"] details > summary::before {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-right: 5px;
+  vertical-align: middle;
+  border-left: 5px solid var(--text);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+[data-skin="win98"] details[open] > summary::before {
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--text);
+  border-bottom: none;
+}
+
 /* The file icons. The app draws its file icons from the Catppuccin set,
    masked into a single tone; the Win98 set is a picture of its own, so the
    mask comes off and the picture is drawn instead. The element carries the

@@ -263,8 +263,13 @@ function QueuedMessageRow({ kind, text }: { kind: "steer" | "follow-up"; text: s
 
 function ModelNoticeBanner({ tone, title, body, onClose, children }: { tone: "error" | "warning"; title: string; body: string; onClose?: () => void; children?: React.ReactNode }) {
   const { t } = useI18n();
-  const color = tone === "error" ? "239,68,68" : "234,179,8";
-  const textColor = tone === "error" ? "var(--danger)" : "var(--warning)";
+  // The banner's colours come from the theme's own tokens, so a palette
+  // that darkens --danger for its contrast darkens the banner with it. The
+  // warning token carries no alpha channel, so the frame and the ground are
+  // mixed from it instead.
+  const token = tone === "error" ? "var(--danger)" : "var(--warning)";
+  const frame = tone === "error" ? "var(--notice-error-frame)" : "var(--notice-warning-frame)";
+  const ground = tone === "error" ? "var(--notice-error-bg)" : "var(--notice-warning-bg)";
   return (
     <div
       role="alert"
@@ -276,10 +281,10 @@ function ModelNoticeBanner({ tone, title, body, onClose, children }: { tone: "er
         marginBottom: 8,
         padding: "7px 10px",
         overflowY: "auto",
-        border: `1px solid rgba(${color},0.3)`,
+        border: `1px solid ${frame}`,
         borderRadius: 6,
-        background: `rgba(${color},0.07)`,
-        color: textColor,
+        background: ground,
+        color: token,
         fontSize: 11,
         lineHeight: 1.45,
       }}

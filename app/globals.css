@@ -1357,10 +1357,14 @@ button.extension-widget-trigger:focus-visible {
    by the same query (useTouchRows, hooks/useIsMobile.ts). */
 :root {
   --top-bar-height: 36px;
-  --row-height: 28px;
-  --row-button: 24px;
-  --row-height-compact: 24px;
-  --row-button-compact: 20px;
+  /* This build's sidebar is Windows 98's. 98 set its tree rows at 18
+     pixels with 16-pixel buttons; the touch layout keeps its larger
+     targets, because a finger needs them. The same numbers are in JS
+     (ROW_SIZES, lib/session-tree.ts), and a test holds the two in step. */
+  --row-height: 20px;
+  --row-button: 14px;
+  --row-height-compact: 18px;
+  --row-button-compact: 12px;
 }
 @media (max-width: 640px), (pointer: coarse) {
   :root {

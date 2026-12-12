@@ -42,7 +42,10 @@ export type SidebarRowKind =
  * pointer, the CSS tokens' query).
  */
 export const ROW_SIZES: Record<SidebarLayout, { regular: number; compact: number }> = {
-  desktop: { regular: 28, compact: 24 },
+  // This build's sidebar is Windows 98's, and 98 set its tree rows at 18
+  // pixels with 16-pixel buttons. The touch layout keeps its larger
+  // targets: a finger needs them.
+  desktop: { regular: 20, compact: 18 },
   mobile: { regular: 44, compact: 36 },
 };
 
