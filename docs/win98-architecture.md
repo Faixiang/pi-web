@@ -185,6 +185,28 @@ pictures instead.
 | The running spinner | A row of blue blocks marching across the bar |
 | The user's turn | A white well — the closest 98 came to a speech bubble |
 | The font | Tahoma, or MS Sans Serif |
+| The tree's rows | 20 pixels, with 14-pixel buttons (98's were 18 and 16) |
+| The chat's text | 11 pixels on a 13-pixel line (98's 8 points, single spaced) |
+| A drop-down | A sunken box with a triangle on its right, drawn over the browser's own |
+| A disclosure | A triangle that turns when it opens |
+| The model error's banner | A square sunken panel, its colours from the theme's tokens |
+
+### The three that CSS could not reach
+
+Three of the things above were not in the stylesheet, and had to be
+moved into it:
+
+- **The tree's row height** was computed in JavaScript
+  (`lib/session-tree.ts` holds the numbers, and the tree positions its
+  rows from them). The upstream's own test reads `--row-height` out of
+  `app/globals.css` and holds it against the numbers in JS — they are one
+  contract. Both moved together, and the tests that wrote the old heights
+  out now read them from `ROW_SIZES` instead.
+- **The chat's type** was already a variable (`--chat-content-font-size`),
+  so the construction sets it and the markup is untouched.
+- **The error banner's colours** were hard-coded, so a palette that
+  darkened `--danger` for its contrast did not darken the banner with it.
+  It takes the tokens now.
 
 ---
 
